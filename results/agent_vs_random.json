@@ -1,0 +1,3674 @@
+{
+ "model": "qwen3:8b",
+ "max_trials": 5,
+ "criteria": {
+  "understanding": "縮短等待，不讓任何車等超過 60 秒",
+  "weights": {
+   "mean_wait_s": 4,
+   "over_60_count": 5,
+   "max_stop_s": 0,
+   "pedestrian_mean_wait_s": 3
+  },
+  "limits": [
+   {
+    "metric": "over_60_count",
+    "maximum": 0
+   }
+  ]
+ },
+ "test_seeds": [
+  2001,
+  2002,
+  2003,
+  2004,
+  2005,
+  2006,
+  2007,
+  2008
+ ],
+ "reference": {
+  "vehicles": 1026,
+  "pedestrians": 238,
+  "original": {
+   "mean_wait_s": 15.54,
+   "over_60_count": 27.12,
+   "max_stop_s": 71.5,
+   "pedestrian_mean_wait_s": 15.12,
+   "unfinished": 10.5
+  },
+  "fixed": {
+   "mean_wait_s": 17.48,
+   "over_60_count": 1.5,
+   "max_stop_s": 68.5,
+   "pedestrian_mean_wait_s": 16.54,
+   "unfinished": 19.38
+  },
+  "original_score": 17.0,
+  "fixed_score": 11.915
+ },
+ "summary": {
+  "llm": {
+   "runs": 10,
+   "failed_runs": 0,
+   "mean_trials": 4.5,
+   "trials_meeting_limit": 0.756,
+   "runs_within_limit_after_trial": [
+    5,
+    10,
+    10,
+    10,
+    10
+   ],
+   "chosen_meets_limit_tuning": 10,
+   "chosen_meets_limit_test": 7,
+   "test_score_mean": 11.781,
+   "test_score_median": 10.39,
+   "test_score_range": [
+    8.079,
+    23.144
+   ],
+   "test": {
+    "mean_wait_s": 18.67,
+    "over_60_count": 0.25,
+    "max_stop_s": 59.95,
+    "pedestrian_mean_wait_s": 12.35,
+    "unfinished": 23.37
+   }
+  },
+  "random": {
+   "runs": 10,
+   "failed_runs": 0,
+   "mean_trials": 5.0,
+   "trials_meeting_limit": 0.4,
+   "runs_within_limit_after_trial": [
+    2,
+    6,
+    9,
+    10,
+    10
+   ],
+   "chosen_meets_limit_tuning": 10,
+   "chosen_meets_limit_test": 10,
+   "test_score_mean": 8.812,
+   "test_score_median": 8.732,
+   "test_score_range": [
+    7.712,
+    10.906
+   ],
+   "test": {
+    "mean_wait_s": 17.23,
+    "over_60_count": 0.0,
+    "max_stop_s": 52.45,
+    "pedestrian_mean_wait_s": 12.29,
+    "unfinished": 10.18
+   },
+   "p_vs_llm": 0.0165
+  },
+  "local": {
+   "runs": 10,
+   "failed_runs": 0,
+   "mean_trials": 5.0,
+   "trials_meeting_limit": 0.24,
+   "runs_within_limit_after_trial": [
+    2,
+    3,
+    5,
+    5,
+    6
+   ],
+   "chosen_meets_limit_tuning": 6,
+   "chosen_meets_limit_test": 6,
+   "test_score_mean": 9.24,
+   "test_score_median": 8.974,
+   "test_score_range": [
+    7.698,
+    11.423
+   ],
+   "test": {
+    "mean_wait_s": 17.17,
+    "over_60_count": 1.66,
+    "max_stop_s": 60.15,
+    "pedestrian_mean_wait_s": 13.14,
+    "unfinished": 9.04
+   },
+   "p_vs_llm": 0.0567
+  }
+ },
+ "runs": [
+  {
+   "method": "llm",
+   "run": 0,
+   "goal": "縮短等待，不要讓任何車等超過 60 秒",
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 35,
+      "starvation_limit": 45,
+      "long_wait_start": 30,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 17.63,
+      "over_60_count": 0.0,
+      "max_stop_s": 49.5,
+      "pedestrian_mean_wait_s": 11.92,
+      "unfinished": 8.67
+     },
+     "score": 8.007,
+     "meets_limits": true
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 35,
+      "starvation_limit": 45,
+      "long_wait_start": 25,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 17.23,
+      "over_60_count": 0.0,
+      "max_stop_s": 58.0,
+      "pedestrian_mean_wait_s": 16.24,
+      "unfinished": 0.0
+     },
+     "score": 7.531,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 35,
+      "starvation_limit": 45,
+      "long_wait_start": 25,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 1.8
+     },
+     "metrics": {
+      "mean_wait_s": 16.66,
+      "over_60_count": 0.0,
+      "max_stop_s": 56.0,
+      "pedestrian_mean_wait_s": 13.19,
+      "unfinished": 8.33
+     },
+     "score": 7.946,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 4,
+   "chosen": 2,
+   "policy": {
+    "max_green": 35,
+    "starvation_limit": 45,
+    "long_wait_start": 25,
+    "long_wait_weight": 3,
+    "pedestrian_weight": 1.5
+   },
+   "tuning_score": 7.531,
+   "test": {
+    "mean_wait_s": 18.26,
+    "over_60_count": 1.0,
+    "max_stop_s": 90.5,
+    "pedestrian_mean_wait_s": 15.21,
+    "unfinished": 7.12
+   },
+   "test_score": 9.369,
+   "test_meets_limits": false
+  },
+  {
+   "method": "llm",
+   "run": 1,
+   "goal": "球場散場時請縮短等待，但不要讓任何車等超過 60 秒",
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 30,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 19.8,
+      "over_60_count": 4.0,
+      "max_stop_s": 150.0,
+      "pedestrian_mean_wait_s": 14.11,
+      "unfinished": 32.67
+     },
+     "score": 13.709,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 20,
+      "long_wait_start": 30,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 22.32,
+      "over_60_count": 0.0,
+      "max_stop_s": 44.5,
+      "pedestrian_mean_wait_s": 11.56,
+      "unfinished": 99.67
+     },
+     "score": 21.566,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 20,
+      "long_wait_start": 25,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 1.8
+     },
+     "metrics": {
+      "mean_wait_s": 19.55,
+      "over_60_count": 2.33,
+      "max_stop_s": 73.5,
+      "pedestrian_mean_wait_s": 11.53,
+      "unfinished": 32.67
+     },
+     "score": 12.552,
+     "meets_limits": false
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 40,
+      "starvation_limit": 20,
+      "long_wait_start": 25,
+      "long_wait_weight": 5,
+      "pedestrian_weight": 1.8
+     },
+     "metrics": {
+      "mean_wait_s": 23.17,
+      "over_60_count": 0.0,
+      "max_stop_s": 37.5,
+      "pedestrian_mean_wait_s": 11.51,
+      "unfinished": 115.0
+     },
+     "score": 23.868,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 5,
+   "chosen": 2,
+   "policy": {
+    "max_green": 45,
+    "starvation_limit": 20,
+    "long_wait_start": 30,
+    "long_wait_weight": 4,
+    "pedestrian_weight": 1.5
+   },
+   "tuning_score": 21.566,
+   "test": {
+    "mean_wait_s": 21.39,
+    "over_60_count": 0.0,
+    "max_stop_s": 41.5,
+    "pedestrian_mean_wait_s": 11.5,
+    "unfinished": 80.62
+   },
+   "test_score": 23.144,
+   "test_meets_limits": true
+  },
+  {
+   "method": "llm",
+   "run": 2,
+   "goal": "減少停等時間，每輛車最多只能等 60 秒",
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 35,
+      "starvation_limit": 45,
+      "long_wait_start": 30,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 17.63,
+      "over_60_count": 0.0,
+      "max_stop_s": 49.5,
+      "pedestrian_mean_wait_s": 11.92,
+      "unfinished": 8.67
+     },
+     "score": 8.007,
+     "meets_limits": true
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 35,
+      "starvation_limit": 30,
+      "long_wait_start": 25,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 17.81,
+      "over_60_count": 0.0,
+      "max_stop_s": 45.5,
+      "pedestrian_mean_wait_s": 12.24,
+      "unfinished": 10.0
+     },
+     "score": 8.295,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 35,
+      "starvation_limit": 30,
+      "long_wait_start": 20,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 17.68,
+      "over_60_count": 0.0,
+      "max_stop_s": 43.0,
+      "pedestrian_mean_wait_s": 11.7,
+      "unfinished": 7.0
+     },
+     "score": 7.751,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 35,
+      "starvation_limit": 35,
+      "long_wait_start": 20,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 18.79,
+      "over_60_count": 0.0,
+      "max_stop_s": 52.5,
+      "pedestrian_mean_wait_s": 12.35,
+      "unfinished": 25.33
+     },
+     "score": 10.66,
+     "meets_limits": true
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 35,
+      "starvation_limit": 30,
+      "long_wait_start": 20,
+      "long_wait_weight": 5,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 17.59,
+      "over_60_count": 0.0,
+      "max_stop_s": 47.0,
+      "pedestrian_mean_wait_s": 12.98,
+      "unfinished": 12.33
+     },
+     "score": 8.694,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 2,
+   "chosen": 3,
+   "policy": {
+    "max_green": 35,
+    "starvation_limit": 30,
+    "long_wait_start": 20,
+    "long_wait_weight": 4,
+    "pedestrian_weight": 1.5
+   },
+   "tuning_score": 7.751,
+   "test": {
+    "mean_wait_s": 17.74,
+    "over_60_count": 0.0,
+    "max_stop_s": 47.0,
+    "pedestrian_mean_wait_s": 12.13,
+    "unfinished": 11.75
+   },
+   "test_score": 9.211,
+   "test_meets_limits": true
+  },
+  {
+   "method": "llm",
+   "run": 3,
+   "goal": "讓車流更順，不能有車子停等超過 60 秒",
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 30,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 19.8,
+      "over_60_count": 4.0,
+      "max_stop_s": 150.0,
+      "pedestrian_mean_wait_s": 14.11,
+      "unfinished": 32.67
+     },
+     "score": 13.709,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 20,
+      "long_wait_start": 30,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 22.32,
+      "over_60_count": 0.0,
+      "max_stop_s": 44.5,
+      "pedestrian_mean_wait_s": 11.56,
+      "unfinished": 99.67
+     },
+     "score": 21.566,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 20,
+      "long_wait_start": 25,
+      "long_wait_weight": 5,
+      "pedestrian_weight": 2
+     },
+     "metrics": {
+      "mean_wait_s": 20.77,
+      "over_60_count": 0.0,
+      "max_stop_s": 44.0,
+      "pedestrian_mean_wait_s": 11.87,
+      "unfinished": 58.67
+     },
+     "score": 15.631,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 20,
+      "long_wait_start": 20,
+      "long_wait_weight": 6,
+      "pedestrian_weight": 2.5
+     },
+     "metrics": {
+      "mean_wait_s": 19.47,
+      "over_60_count": 2.67,
+      "max_stop_s": 81.0,
+      "pedestrian_mean_wait_s": 12.01,
+      "unfinished": 26.67
+     },
+     "score": 11.927,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 5,
+   "chosen": 3,
+   "policy": {
+    "max_green": 45,
+    "starvation_limit": 20,
+    "long_wait_start": 25,
+    "long_wait_weight": 5,
+    "pedestrian_weight": 2
+   },
+   "tuning_score": 15.631,
+   "test": {
+    "mean_wait_s": 19.34,
+    "over_60_count": 0.0,
+    "max_stop_s": 42.0,
+    "pedestrian_mean_wait_s": 11.71,
+    "unfinished": 33.0
+   },
+   "test_score": 13.587,
+   "test_meets_limits": true
+  },
+  {
+   "method": "llm",
+   "run": 4,
+   "goal": "請降低平均停等，並確保沒有車輛久候超過 60 秒",
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 35,
+      "starvation_limit": 45,
+      "long_wait_start": 30,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 16.9,
+      "over_60_count": 0.0,
+      "max_stop_s": 59.0,
+      "pedestrian_mean_wait_s": 12.63,
+      "unfinished": 5.0
+     },
+     "score": 7.449,
+     "meets_limits": true
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 30,
+      "starvation_limit": 40,
+      "long_wait_start": 25,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 16.83,
+      "over_60_count": 0.0,
+      "max_stop_s": 52.5,
+      "pedestrian_mean_wait_s": 12.71,
+      "unfinished": 12.0
+     },
+     "score": 8.401,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 30,
+      "starvation_limit": 35,
+      "long_wait_start": 20,
+      "long_wait_weight": 5,
+      "pedestrian_weight": 2.0
+     },
+     "metrics": {
+      "mean_wait_s": 16.2,
+      "over_60_count": 0.0,
+      "max_stop_s": 50.0,
+      "pedestrian_mean_wait_s": 11.88,
+      "unfinished": 5.67
+     },
+     "score": 7.218,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 30,
+      "starvation_limit": 30,
+      "long_wait_start": 20,
+      "long_wait_weight": 6,
+      "pedestrian_weight": 2.0
+     },
+     "metrics": {
+      "mean_wait_s": 17.89,
+      "over_60_count": 0.0,
+      "max_stop_s": 45.5,
+      "pedestrian_mean_wait_s": 13.24,
+      "unfinished": 11.67
+     },
+     "score": 8.731,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 1,
+   "chosen": 3,
+   "policy": {
+    "max_green": 30,
+    "starvation_limit": 35,
+    "long_wait_start": 20,
+    "long_wait_weight": 5,
+    "pedestrian_weight": 2.0
+   },
+   "tuning_score": 7.218,
+   "test": {
+    "mean_wait_s": 16.98,
+    "over_60_count": 0.0,
+    "max_stop_s": 49.5,
+    "pedestrian_mean_wait_s": 12.45,
+    "unfinished": 6.5
+   },
+   "test_score": 8.079,
+   "test_meets_limits": true
+  },
+  {
+   "method": "llm",
+   "run": 5,
+   "goal": "散場車很多，想讓大家少等一點，而且沒有人等超過 60 秒",
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 30,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 18.09,
+      "over_60_count": 4.0,
+      "max_stop_s": 107.5,
+      "pedestrian_mean_wait_s": 14.14,
+      "unfinished": 9.0
+     },
+     "score": 10.042,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 25,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 18.11,
+      "over_60_count": 0.0,
+      "max_stop_s": 49.5,
+      "pedestrian_mean_wait_s": 11.95,
+      "unfinished": 21.67
+     },
+     "score": 9.909,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 25,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 2.0
+     },
+     "metrics": {
+      "mean_wait_s": 17.77,
+      "over_60_count": 0.0,
+      "max_stop_s": 48.5,
+      "pedestrian_mean_wait_s": 13.0,
+      "unfinished": 17.33
+     },
+     "score": 9.426,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 25,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 2.5
+     },
+     "metrics": {
+      "mean_wait_s": 18.82,
+      "over_60_count": 4.33,
+      "max_stop_s": 80.0,
+      "pedestrian_mean_wait_s": 13.84,
+      "unfinished": 11.33
+     },
+     "score": 10.614,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 40,
+      "starvation_limit": 30,
+      "long_wait_start": 25,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 2.0
+     },
+     "metrics": {
+      "mean_wait_s": 17.23,
+      "over_60_count": 0.0,
+      "max_stop_s": 45.0,
+      "pedestrian_mean_wait_s": 12.63,
+      "unfinished": 9.33
+     },
+     "score": 8.126,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 1,
+   "chosen": 5,
+   "policy": {
+    "max_green": 40,
+    "starvation_limit": 30,
+    "long_wait_start": 25,
+    "long_wait_weight": 4,
+    "pedestrian_weight": 2.0
+   },
+   "tuning_score": 8.126,
+   "test": {
+    "mean_wait_s": 16.97,
+    "over_60_count": 0.0,
+    "max_stop_s": 48.0,
+    "pedestrian_mean_wait_s": 12.27,
+    "unfinished": 10.25
+   },
+   "test_score": 8.755,
+   "test_meets_limits": true
+  },
+  {
+   "method": "llm",
+   "run": 6,
+   "goal": "優化號誌，避免任何車輛連續停等超過 60 秒，同時縮短整體等待",
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 20,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 18.14,
+      "over_60_count": 0.0,
+      "max_stop_s": 42.0,
+      "pedestrian_mean_wait_s": 12.01,
+      "unfinished": 14.67
+     },
+     "score": 8.974,
+     "meets_limits": true
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 15,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 19.99,
+      "over_60_count": 4.0,
+      "max_stop_s": 174.5,
+      "pedestrian_mean_wait_s": 14.2,
+      "unfinished": 42.0
+     },
+     "score": 15.047,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 15,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 2
+     },
+     "metrics": {
+      "mean_wait_s": 17.53,
+      "over_60_count": 0.0,
+      "max_stop_s": 45.0,
+      "pedestrian_mean_wait_s": 12.08,
+      "unfinished": 12.67
+     },
+     "score": 8.556,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 40,
+      "starvation_limit": 25,
+      "long_wait_start": 15,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 2
+     },
+     "metrics": {
+      "mean_wait_s": 18.74,
+      "over_60_count": 0.0,
+      "max_stop_s": 39.5,
+      "pedestrian_mean_wait_s": 11.56,
+      "unfinished": 24.67
+     },
+     "score": 10.409,
+     "meets_limits": true
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 40,
+      "starvation_limit": 25,
+      "long_wait_start": 20,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 2
+     },
+     "metrics": {
+      "mean_wait_s": 18.63,
+      "over_60_count": 0.0,
+      "max_stop_s": 43.5,
+      "pedestrian_mean_wait_s": 11.52,
+      "unfinished": 11.33
+     },
+     "score": 8.554,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 4,
+   "chosen": 5,
+   "policy": {
+    "max_green": 40,
+    "starvation_limit": 25,
+    "long_wait_start": 20,
+    "long_wait_weight": 4,
+    "pedestrian_weight": 2
+   },
+   "tuning_score": 8.554,
+   "test": {
+    "mean_wait_s": 18.1,
+    "over_60_count": 0.0,
+    "max_stop_s": 44.0,
+    "pedestrian_mean_wait_s": 11.68,
+    "unfinished": 10.38
+   },
+   "test_score": 8.954,
+   "test_meets_limits": true
+  },
+  {
+   "method": "llm",
+   "run": 7,
+   "goal": "希望等待時間越短越好，前提是所有車都在 60 秒內放行",
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 30,
+      "starvation_limit": 30,
+      "long_wait_start": 20,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 19.01,
+      "over_60_count": 0.0,
+      "max_stop_s": 46.0,
+      "pedestrian_mean_wait_s": 12.47,
+      "unfinished": 14.67
+     },
+     "score": 9.287,
+     "meets_limits": true
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 30,
+      "starvation_limit": 25,
+      "long_wait_start": 20,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 18.09,
+      "over_60_count": 0.0,
+      "max_stop_s": 52.5,
+      "pedestrian_mean_wait_s": 11.57,
+      "unfinished": 9.33
+     },
+     "score": 8.151,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 30,
+      "starvation_limit": 25,
+      "long_wait_start": 15,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 19.21,
+      "over_60_count": 0.0,
+      "max_stop_s": 46.5,
+      "pedestrian_mean_wait_s": 11.67,
+      "unfinished": 25.67
+     },
+     "score": 10.689,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 30,
+      "starvation_limit": 25,
+      "long_wait_start": 15,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 1.8
+     },
+     "metrics": {
+      "mean_wait_s": 19.03,
+      "over_60_count": 0.0,
+      "max_stop_s": 45.5,
+      "pedestrian_mean_wait_s": 11.17,
+      "unfinished": 27.0
+     },
+     "score": 10.729,
+     "meets_limits": true
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 30,
+      "starvation_limit": 25,
+      "long_wait_start": 10,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 1.7
+     },
+     "metrics": {
+      "mean_wait_s": 19.09,
+      "over_60_count": 0.0,
+      "max_stop_s": 41.5,
+      "pedestrian_mean_wait_s": 12.14,
+      "unfinished": 24.0
+     },
+     "score": 10.518,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 3,
+   "chosen": 2,
+   "policy": {
+    "max_green": 30,
+    "starvation_limit": 25,
+    "long_wait_start": 20,
+    "long_wait_weight": 3,
+    "pedestrian_weight": 1.5
+   },
+   "tuning_score": 8.151,
+   "test": {
+    "mean_wait_s": 18.93,
+    "over_60_count": 0.5,
+    "max_stop_s": 101.0,
+    "pedestrian_mean_wait_s": 14.09,
+    "unfinished": 18.88
+   },
+   "test_score": 11.412,
+   "test_meets_limits": false
+  },
+  {
+   "method": "llm",
+   "run": 8,
+   "goal": "先解決等超過 60 秒的車，再縮短平均等待",
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 30,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 18.09,
+      "over_60_count": 4.0,
+      "max_stop_s": 107.5,
+      "pedestrian_mean_wait_s": 14.14,
+      "unfinished": 9.0
+     },
+     "score": 10.042,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 20,
+      "long_wait_start": 30,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 19.72,
+      "over_60_count": 0.0,
+      "max_stop_s": 58.5,
+      "pedestrian_mean_wait_s": 11.48,
+      "unfinished": 38.33
+     },
+     "score": 12.512,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 20,
+      "long_wait_start": 25,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 21.42,
+      "over_60_count": 0.0,
+      "max_stop_s": 37.5,
+      "pedestrian_mean_wait_s": 11.13,
+      "unfinished": 74.67
+     },
+     "score": 17.843,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 20,
+      "long_wait_start": 20,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 20.75,
+      "over_60_count": 0.0,
+      "max_stop_s": 39.5,
+      "pedestrian_mean_wait_s": 11.73,
+      "unfinished": 49.67
+     },
+     "score": 14.373,
+     "meets_limits": true
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 20,
+      "long_wait_start": 15,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 18.5,
+      "over_60_count": 4.0,
+      "max_stop_s": 119.0,
+      "pedestrian_mean_wait_s": 11.95,
+      "unfinished": 15.0
+     },
+     "score": 10.556,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 1,
+   "chosen": 2,
+   "policy": {
+    "max_green": 45,
+    "starvation_limit": 20,
+    "long_wait_start": 30,
+    "long_wait_weight": 2,
+    "pedestrian_weight": 1.5
+   },
+   "tuning_score": 12.512,
+   "test": {
+    "mean_wait_s": 19.42,
+    "over_60_count": 1.0,
+    "max_stop_s": 83.0,
+    "pedestrian_mean_wait_s": 11.14,
+    "unfinished": 28.62
+   },
+   "test_score": 12.955,
+   "test_meets_limits": false
+  },
+  {
+   "method": "llm",
+   "run": 9,
+   "goal": "幫我調整紅綠燈，車和行人都少等，任何車都不要超過 60 秒",
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 30,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 18.09,
+      "over_60_count": 4.0,
+      "max_stop_s": 107.5,
+      "pedestrian_mean_wait_s": 14.14,
+      "unfinished": 9.0
+     },
+     "score": 10.042,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 20,
+      "long_wait_start": 25,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 19.4,
+      "over_60_count": 0.0,
+      "max_stop_s": 46.0,
+      "pedestrian_mean_wait_s": 11.85,
+      "unfinished": 27.0
+     },
+     "score": 10.953,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 20,
+      "long_wait_start": 20,
+      "long_wait_weight": 3,
+      "pedestrian_weight": 2
+     },
+     "metrics": {
+      "mean_wait_s": 18.84,
+      "over_60_count": 3.67,
+      "max_stop_s": 89.0,
+      "pedestrian_mean_wait_s": 11.48,
+      "unfinished": 21.0
+     },
+     "score": 11.254,
+     "meets_limits": false
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 20,
+      "long_wait_start": 15,
+      "long_wait_weight": 4,
+      "pedestrian_weight": 2
+     },
+     "metrics": {
+      "mean_wait_s": 20.0,
+      "over_60_count": 0.0,
+      "max_stop_s": 42.5,
+      "pedestrian_mean_wait_s": 12.34,
+      "unfinished": 48.0
+     },
+     "score": 14.064,
+     "meets_limits": true
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 20,
+      "long_wait_start": 10,
+      "long_wait_weight": 5,
+      "pedestrian_weight": 2
+     },
+     "metrics": {
+      "mean_wait_s": 20.42,
+      "over_60_count": 0.0,
+      "max_stop_s": 36.0,
+      "pedestrian_mean_wait_s": 11.35,
+      "unfinished": 52.33
+     },
+     "score": 14.578,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 4,
+   "chosen": 2,
+   "policy": {
+    "max_green": 45,
+    "starvation_limit": 20,
+    "long_wait_start": 25,
+    "long_wait_weight": 2,
+    "pedestrian_weight": 1.5
+   },
+   "tuning_score": 10.953,
+   "test": {
+    "mean_wait_s": 19.54,
+    "over_60_count": 0.0,
+    "max_stop_s": 53.0,
+    "pedestrian_mean_wait_s": 11.3,
+    "unfinished": 26.62
+   },
+   "test_score": 12.342,
+   "test_meets_limits": true
+  },
+  {
+   "method": "random",
+   "run": 0,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 56,
+      "starvation_limit": 25,
+      "long_wait_start": 26,
+      "long_wait_weight": 5.8,
+      "pedestrian_weight": 2.1
+     },
+     "metrics": {
+      "mean_wait_s": 18.77,
+      "over_60_count": 0.0,
+      "max_stop_s": 55.5,
+      "pedestrian_mean_wait_s": 12.21,
+      "unfinished": 23.67
+     },
+     "score": 10.403,
+     "meets_limits": true
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 22,
+      "starvation_limit": 91,
+      "long_wait_start": 13,
+      "long_wait_weight": 8.0,
+      "pedestrian_weight": 1.4
+     },
+     "metrics": {
+      "mean_wait_s": 19.29,
+      "over_60_count": 0.0,
+      "max_stop_s": 45.5,
+      "pedestrian_mean_wait_s": 12.48,
+      "unfinished": 25.33
+     },
+     "score": 10.815,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 19,
+      "starvation_limit": 29,
+      "long_wait_start": 9,
+      "long_wait_weight": 2.0,
+      "pedestrian_weight": 0.6
+     },
+     "metrics": {
+      "mean_wait_s": 18.04,
+      "over_60_count": 0.0,
+      "max_stop_s": 45.0,
+      "pedestrian_mean_wait_s": 12.32,
+      "unfinished": 13.33
+     },
+     "score": 8.824,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 74,
+      "starvation_limit": 92,
+      "long_wait_start": 43,
+      "long_wait_weight": 0.9,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 15.64,
+      "over_60_count": 57.33,
+      "max_stop_s": 100.5,
+      "pedestrian_mean_wait_s": 21.66,
+      "unfinished": 11.33
+     },
+     "score": 30.526,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 39,
+      "starvation_limit": 81,
+      "long_wait_start": 38,
+      "long_wait_weight": 7.7,
+      "pedestrian_weight": 0.2
+     },
+     "metrics": {
+      "mean_wait_s": 16.36,
+      "over_60_count": 4.33,
+      "max_stop_s": 65.5,
+      "pedestrian_mean_wait_s": 14.34,
+      "unfinished": 15.67
+     },
+     "score": 10.659,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 0,
+   "chosen": 3,
+   "policy": {
+    "max_green": 19,
+    "starvation_limit": 29,
+    "long_wait_start": 9,
+    "long_wait_weight": 2.0,
+    "pedestrian_weight": 0.6
+   },
+   "tuning_score": 8.824,
+   "test": {
+    "mean_wait_s": 17.56,
+    "over_60_count": 0.0,
+    "max_stop_s": 47.0,
+    "pedestrian_mean_wait_s": 11.79,
+    "unfinished": 10.5
+   },
+   "test_score": 8.859,
+   "test_meets_limits": true
+  },
+  {
+   "method": "random",
+   "run": 1,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 30,
+      "starvation_limit": 110,
+      "long_wait_start": 25,
+      "long_wait_weight": 9.3,
+      "pedestrian_weight": 4.2
+     },
+     "metrics": {
+      "mean_wait_s": 17.6,
+      "over_60_count": 0.0,
+      "max_stop_s": 47.5,
+      "pedestrian_mean_wait_s": 12.45,
+      "unfinished": 13.67
+     },
+     "score": 8.78,
+     "meets_limits": true
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 32,
+      "starvation_limit": 104,
+      "long_wait_start": 28,
+      "long_wait_weight": 7.2,
+      "pedestrian_weight": 1.8
+     },
+     "metrics": {
+      "mean_wait_s": 16.68,
+      "over_60_count": 0.0,
+      "max_stop_s": 55.0,
+      "pedestrian_mean_wait_s": 11.89,
+      "unfinished": 5.33
+     },
+     "score": 7.298,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 77,
+      "starvation_limit": 49,
+      "long_wait_start": 47,
+      "long_wait_weight": 1.5,
+      "pedestrian_weight": 4.2
+     },
+     "metrics": {
+      "mean_wait_s": 16.01,
+      "over_60_count": 4.67,
+      "max_stop_s": 64.5,
+      "pedestrian_mean_wait_s": 16.46,
+      "unfinished": 7.0
+     },
+     "score": 9.907,
+     "meets_limits": false
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 53,
+      "starvation_limit": 61,
+      "long_wait_start": 50,
+      "long_wait_weight": 5.1,
+      "pedestrian_weight": 3.3
+     },
+     "metrics": {
+      "mean_wait_s": 16.55,
+      "over_60_count": 26.67,
+      "max_stop_s": 76.0,
+      "pedestrian_mean_wait_s": 16.5,
+      "unfinished": 1.67
+     },
+     "score": 17.329,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 16,
+      "starvation_limit": 46,
+      "long_wait_start": 42,
+      "long_wait_weight": 0.7,
+      "pedestrian_weight": 3.5
+     },
+     "metrics": {
+      "mean_wait_s": 19.54,
+      "over_60_count": 0.0,
+      "max_stop_s": 50.0,
+      "pedestrian_mean_wait_s": 12.38,
+      "unfinished": 29.33
+     },
+     "score": 11.407,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 0,
+   "chosen": 2,
+   "policy": {
+    "max_green": 32,
+    "starvation_limit": 104,
+    "long_wait_start": 28,
+    "long_wait_weight": 7.2,
+    "pedestrian_weight": 1.8
+   },
+   "tuning_score": 7.298,
+   "test": {
+    "mean_wait_s": 16.89,
+    "over_60_count": 0.0,
+    "max_stop_s": 56.0,
+    "pedestrian_mean_wait_s": 12.52,
+    "unfinished": 4.62
+   },
+   "test_score": 7.712,
+   "test_meets_limits": true
+  },
+  {
+   "method": "random",
+   "run": 2,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 86,
+      "starvation_limit": 86,
+      "long_wait_start": 6,
+      "long_wait_weight": 9.0,
+      "pedestrian_weight": 3.4
+     },
+     "metrics": {
+      "mean_wait_s": 16.91,
+      "over_60_count": 44.0,
+      "max_stop_s": 101.0,
+      "pedestrian_mean_wait_s": 16.89,
+      "unfinished": 25.0
+     },
+     "score": 26.978,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 53,
+      "starvation_limit": 77,
+      "long_wait_start": 57,
+      "long_wait_weight": 0.8,
+      "pedestrian_weight": 0.1
+     },
+     "metrics": {
+      "mean_wait_s": 15.31,
+      "over_60_count": 42.33,
+      "max_stop_s": 81.5,
+      "pedestrian_mean_wait_s": 16.74,
+      "unfinished": 6.67
+     },
+     "score": 23.427,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 22,
+      "starvation_limit": 60,
+      "long_wait_start": 49,
+      "long_wait_weight": 8.5,
+      "pedestrian_weight": 2.8
+     },
+     "metrics": {
+      "mean_wait_s": 17.7,
+      "over_60_count": 0.0,
+      "max_stop_s": 51.0,
+      "pedestrian_mean_wait_s": 12.09,
+      "unfinished": 15.0
+     },
+     "score": 8.92,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 57,
+      "starvation_limit": 69,
+      "long_wait_start": 22,
+      "long_wait_weight": 3.7,
+      "pedestrian_weight": 1.9
+     },
+     "metrics": {
+      "mean_wait_s": 17.44,
+      "over_60_count": 2.67,
+      "max_stop_s": 80.0,
+      "pedestrian_mean_wait_s": 12.98,
+      "unfinished": 17.67
+     },
+     "score": 10.354,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 26,
+      "starvation_limit": 30,
+      "long_wait_start": 52,
+      "long_wait_weight": 3.5,
+      "pedestrian_weight": 2.5
+     },
+     "metrics": {
+      "mean_wait_s": 20.05,
+      "over_60_count": 4.0,
+      "max_stop_s": 173.5,
+      "pedestrian_mean_wait_s": 15.36,
+      "unfinished": 34.67
+     },
+     "score": 14.281,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 0,
+   "chosen": 3,
+   "policy": {
+    "max_green": 22,
+    "starvation_limit": 60,
+    "long_wait_start": 49,
+    "long_wait_weight": 8.5,
+    "pedestrian_weight": 2.8
+   },
+   "tuning_score": 8.92,
+   "test": {
+    "mean_wait_s": 17.37,
+    "over_60_count": 0.0,
+    "max_stop_s": 53.0,
+    "pedestrian_mean_wait_s": 11.72,
+    "unfinished": 9.5
+   },
+   "test_score": 8.606,
+   "test_meets_limits": true
+  },
+  {
+   "method": "random",
+   "run": 3,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 30,
+      "starvation_limit": 108,
+      "long_wait_start": 36,
+      "long_wait_weight": 0.9,
+      "pedestrian_weight": 1.9
+     },
+     "metrics": {
+      "mean_wait_s": 17.51,
+      "over_60_count": 1.67,
+      "max_stop_s": 73.5,
+      "pedestrian_mean_wait_s": 14.03,
+      "unfinished": 1.0
+     },
+     "score": 7.933,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 52,
+      "starvation_limit": 36,
+      "long_wait_start": 58,
+      "long_wait_weight": 5.9,
+      "pedestrian_weight": 1.7
+     },
+     "metrics": {
+      "mean_wait_s": 15.73,
+      "over_60_count": 0.0,
+      "max_stop_s": 53.0,
+      "pedestrian_mean_wait_s": 13.34,
+      "unfinished": 4.33
+     },
+     "score": 7.187,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 27,
+      "starvation_limit": 52,
+      "long_wait_start": 48,
+      "long_wait_weight": 0.9,
+      "pedestrian_weight": 5.0
+     },
+     "metrics": {
+      "mean_wait_s": 19.07,
+      "over_60_count": 4.0,
+      "max_stop_s": 64.5,
+      "pedestrian_mean_wait_s": 12.03,
+      "unfinished": 23.67
+     },
+     "score": 11.901,
+     "meets_limits": false
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 31,
+      "starvation_limit": 81,
+      "long_wait_start": 29,
+      "long_wait_weight": 3.2,
+      "pedestrian_weight": 1.1
+     },
+     "metrics": {
+      "mean_wait_s": 16.48,
+      "over_60_count": 0.33,
+      "max_stop_s": 60.5,
+      "pedestrian_mean_wait_s": 13.59,
+      "unfinished": 8.0
+     },
+     "score": 8.049,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 75,
+      "starvation_limit": 76,
+      "long_wait_start": 20,
+      "long_wait_weight": 0.3,
+      "pedestrian_weight": 3.5
+     },
+     "metrics": {
+      "mean_wait_s": 18.59,
+      "over_60_count": 42.0,
+      "max_stop_s": 98.5,
+      "pedestrian_mean_wait_s": 15.8,
+      "unfinished": 10.33
+     },
+     "score": 24.483,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 0,
+   "chosen": 2,
+   "policy": {
+    "max_green": 52,
+    "starvation_limit": 36,
+    "long_wait_start": 58,
+    "long_wait_weight": 5.9,
+    "pedestrian_weight": 1.7
+   },
+   "tuning_score": 7.187,
+   "test": {
+    "mean_wait_s": 16.26,
+    "over_60_count": 0.0,
+    "max_stop_s": 54.0,
+    "pedestrian_mean_wait_s": 12.85,
+    "unfinished": 6.25
+   },
+   "test_score": 7.925,
+   "test_meets_limits": true
+  },
+  {
+   "method": "random",
+   "run": 4,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 34,
+      "starvation_limit": 96,
+      "long_wait_start": 12,
+      "long_wait_weight": 2.4,
+      "pedestrian_weight": 1.0
+     },
+     "metrics": {
+      "mean_wait_s": 17.94,
+      "over_60_count": 6.67,
+      "max_stop_s": 65.0,
+      "pedestrian_mean_wait_s": 15.54,
+      "unfinished": 20.0
+     },
+     "score": 12.737,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 59,
+      "starvation_limit": 29,
+      "long_wait_start": 58,
+      "long_wait_weight": 6.9,
+      "pedestrian_weight": 5.0
+     },
+     "metrics": {
+      "mean_wait_s": 17.79,
+      "over_60_count": 0.0,
+      "max_stop_s": 47.5,
+      "pedestrian_mean_wait_s": 12.95,
+      "unfinished": 18.67
+     },
+     "score": 9.605,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 20,
+      "starvation_limit": 104,
+      "long_wait_start": 44,
+      "long_wait_weight": 2.5,
+      "pedestrian_weight": 4.8
+     },
+     "metrics": {
+      "mean_wait_s": 18.66,
+      "over_60_count": 0.0,
+      "max_stop_s": 51.5,
+      "pedestrian_mean_wait_s": 12.25,
+      "unfinished": 20.33
+     },
+     "score": 9.926,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 71,
+      "starvation_limit": 27,
+      "long_wait_start": 47,
+      "long_wait_weight": 9.3,
+      "pedestrian_weight": 0.5
+     },
+     "metrics": {
+      "mean_wait_s": 17.02,
+      "over_60_count": 0.0,
+      "max_stop_s": 44.0,
+      "pedestrian_mean_wait_s": 12.78,
+      "unfinished": 12.67
+     },
+     "score": 8.554,
+     "meets_limits": true
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 86,
+      "starvation_limit": 60,
+      "long_wait_start": 29,
+      "long_wait_weight": 1.3,
+      "pedestrian_weight": 3.4
+     },
+     "metrics": {
+      "mean_wait_s": 18.15,
+      "over_60_count": 34.67,
+      "max_stop_s": 78.0,
+      "pedestrian_mean_wait_s": 16.58,
+      "unfinished": 3.67
+     },
+     "score": 20.942,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 0,
+   "chosen": 4,
+   "policy": {
+    "max_green": 71,
+    "starvation_limit": 27,
+    "long_wait_start": 47,
+    "long_wait_weight": 9.3,
+    "pedestrian_weight": 0.5
+   },
+   "tuning_score": 8.554,
+   "test": {
+    "mean_wait_s": 16.61,
+    "over_60_count": 0.0,
+    "max_stop_s": 45.5,
+    "pedestrian_mean_wait_s": 11.8,
+    "unfinished": 8.38
+   },
+   "test_score": 8.213,
+   "test_meets_limits": true
+  },
+  {
+   "method": "random",
+   "run": 5,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 67,
+      "starvation_limit": 87,
+      "long_wait_start": 22,
+      "long_wait_weight": 5.2,
+      "pedestrian_weight": 0.0
+     },
+     "metrics": {
+      "mean_wait_s": 17.34,
+      "over_60_count": 2.33,
+      "max_stop_s": 74.5,
+      "pedestrian_mean_wait_s": 14.71,
+      "unfinished": 15.67
+     },
+     "score": 10.256,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 29,
+      "starvation_limit": 54,
+      "long_wait_start": 39,
+      "long_wait_weight": 3.1,
+      "pedestrian_weight": 1.6
+     },
+     "metrics": {
+      "mean_wait_s": 16.58,
+      "over_60_count": 0.0,
+      "max_stop_s": 57.0,
+      "pedestrian_mean_wait_s": 13.68,
+      "unfinished": 18.67
+     },
+     "score": 9.427,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 85,
+      "starvation_limit": 37,
+      "long_wait_start": 20,
+      "long_wait_weight": 8.2,
+      "pedestrian_weight": 1.8
+     },
+     "metrics": {
+      "mean_wait_s": 16.82,
+      "over_60_count": 0.0,
+      "max_stop_s": 51.5,
+      "pedestrian_mean_wait_s": 13.14,
+      "unfinished": 8.67
+     },
+     "score": 8.025,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 74,
+      "starvation_limit": 26,
+      "long_wait_start": 18,
+      "long_wait_weight": 1.3,
+      "pedestrian_weight": 2.0
+     },
+     "metrics": {
+      "mean_wait_s": 19.92,
+      "over_60_count": 4.0,
+      "max_stop_s": 113.5,
+      "pedestrian_mean_wait_s": 13.2,
+      "unfinished": 24.0
+     },
+     "score": 12.387,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 40,
+      "starvation_limit": 73,
+      "long_wait_start": 44,
+      "long_wait_weight": 4.2,
+      "pedestrian_weight": 2.1
+     },
+     "metrics": {
+      "mean_wait_s": 16.06,
+      "over_60_count": 4.33,
+      "max_stop_s": 69.0,
+      "pedestrian_mean_wait_s": 13.89,
+      "unfinished": 8.67
+     },
+     "score": 9.542,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 0,
+   "chosen": 3,
+   "policy": {
+    "max_green": 85,
+    "starvation_limit": 37,
+    "long_wait_start": 20,
+    "long_wait_weight": 8.2,
+    "pedestrian_weight": 1.8
+   },
+   "tuning_score": 8.025,
+   "test": {
+    "mean_wait_s": 17.32,
+    "over_60_count": 0.0,
+    "max_stop_s": 54.0,
+    "pedestrian_mean_wait_s": 13.59,
+    "unfinished": 11.88
+   },
+   "test_score": 9.417,
+   "test_meets_limits": true
+  },
+  {
+   "method": "random",
+   "run": 6,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 60,
+      "starvation_limit": 23,
+      "long_wait_start": 30,
+      "long_wait_weight": 0.1,
+      "pedestrian_weight": 2.5
+     },
+     "metrics": {
+      "mean_wait_s": 19.15,
+      "over_60_count": 1.33,
+      "max_stop_s": 74.0,
+      "pedestrian_mean_wait_s": 11.4,
+      "unfinished": 21.33
+     },
+     "score": 10.514,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 69,
+      "starvation_limit": 49,
+      "long_wait_start": 58,
+      "long_wait_weight": 2.3,
+      "pedestrian_weight": 1.8
+     },
+     "metrics": {
+      "mean_wait_s": 17.1,
+      "over_60_count": 1.0,
+      "max_stop_s": 63.5,
+      "pedestrian_mean_wait_s": 14.96,
+      "unfinished": 4.67
+     },
+     "score": 8.257,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 64,
+      "starvation_limit": 60,
+      "long_wait_start": 24,
+      "long_wait_weight": 7.0,
+      "pedestrian_weight": 2.3
+     },
+     "metrics": {
+      "mean_wait_s": 18.49,
+      "over_60_count": 1.67,
+      "max_stop_s": 65.5,
+      "pedestrian_mean_wait_s": 12.45,
+      "unfinished": 17.0
+     },
+     "score": 10.073,
+     "meets_limits": false
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 31,
+      "starvation_limit": 91,
+      "long_wait_start": 5,
+      "long_wait_weight": 8.8,
+      "pedestrian_weight": 2.8
+     },
+     "metrics": {
+      "mean_wait_s": 19.41,
+      "over_60_count": 0.0,
+      "max_stop_s": 54.5,
+      "pedestrian_mean_wait_s": 12.08,
+      "unfinished": 24.67
+     },
+     "score": 10.681,
+     "meets_limits": true
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 29,
+      "starvation_limit": 68,
+      "long_wait_start": 6,
+      "long_wait_weight": 2.1,
+      "pedestrian_weight": 2.7
+     },
+     "metrics": {
+      "mean_wait_s": 17.23,
+      "over_60_count": 1.0,
+      "max_stop_s": 61.5,
+      "pedestrian_mean_wait_s": 13.36,
+      "unfinished": 13.33
+     },
+     "score": 9.172,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 0,
+   "chosen": 4,
+   "policy": {
+    "max_green": 31,
+    "starvation_limit": 91,
+    "long_wait_start": 5,
+    "long_wait_weight": 8.8,
+    "pedestrian_weight": 2.8
+   },
+   "tuning_score": 10.681,
+   "test": {
+    "mean_wait_s": 18.85,
+    "over_60_count": 0.0,
+    "max_stop_s": 56.5,
+    "pedestrian_mean_wait_s": 11.79,
+    "unfinished": 19.5
+   },
+   "test_score": 10.906,
+   "test_meets_limits": true
+  },
+  {
+   "method": "random",
+   "run": 7,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 83,
+      "starvation_limit": 67,
+      "long_wait_start": 21,
+      "long_wait_weight": 5.3,
+      "pedestrian_weight": 3.1
+     },
+     "metrics": {
+      "mean_wait_s": 18.49,
+      "over_60_count": 5.0,
+      "max_stop_s": 115.0,
+      "pedestrian_mean_wait_s": 16.48,
+      "unfinished": 20.0
+     },
+     "score": 12.449,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 59,
+      "starvation_limit": 96,
+      "long_wait_start": 14,
+      "long_wait_weight": 4.9,
+      "pedestrian_weight": 2.1
+     },
+     "metrics": {
+      "mean_wait_s": 19.74,
+      "over_60_count": 54.33,
+      "max_stop_s": 88.0,
+      "pedestrian_mean_wait_s": 14.43,
+      "unfinished": 23.33
+     },
+     "score": 30.782,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 77,
+      "starvation_limit": 41,
+      "long_wait_start": 21,
+      "long_wait_weight": 8.8,
+      "pedestrian_weight": 3.2
+     },
+     "metrics": {
+      "mean_wait_s": 17.08,
+      "over_60_count": 0.0,
+      "max_stop_s": 56.5,
+      "pedestrian_mean_wait_s": 11.25,
+      "unfinished": 7.67
+     },
+     "score": 7.601,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 74,
+      "starvation_limit": 56,
+      "long_wait_start": 6,
+      "long_wait_weight": 5.8,
+      "pedestrian_weight": 3.9
+     },
+     "metrics": {
+      "mean_wait_s": 17.2,
+      "over_60_count": 23.33,
+      "max_stop_s": 71.5,
+      "pedestrian_mean_wait_s": 14.44,
+      "unfinished": 18.67
+     },
+     "score": 18.214,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 82,
+      "starvation_limit": 57,
+      "long_wait_start": 51,
+      "long_wait_weight": 5.4,
+      "pedestrian_weight": 4.6
+     },
+     "metrics": {
+      "mean_wait_s": 17.56,
+      "over_60_count": 43.33,
+      "max_stop_s": 72.5,
+      "pedestrian_mean_wait_s": 16.33,
+      "unfinished": 25.67
+     },
+     "score": 26.89,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 0,
+   "chosen": 3,
+   "policy": {
+    "max_green": 77,
+    "starvation_limit": 41,
+    "long_wait_start": 21,
+    "long_wait_weight": 8.8,
+    "pedestrian_weight": 3.2
+   },
+   "tuning_score": 7.601,
+   "test": {
+    "mean_wait_s": 17.59,
+    "over_60_count": 0.0,
+    "max_stop_s": 56.5,
+    "pedestrian_mean_wait_s": 12.11,
+    "unfinished": 10.12
+   },
+   "test_score": 8.858,
+   "test_meets_limits": true
+  },
+  {
+   "method": "random",
+   "run": 8,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 49,
+      "starvation_limit": 112,
+      "long_wait_start": 23,
+      "long_wait_weight": 8.8,
+      "pedestrian_weight": 1.4
+     },
+     "metrics": {
+      "mean_wait_s": 18.25,
+      "over_60_count": 21.0,
+      "max_stop_s": 76.0,
+      "pedestrian_mean_wait_s": 13.2,
+      "unfinished": 24.0
+     },
+     "score": 18.134,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 72,
+      "starvation_limit": 35,
+      "long_wait_start": 14,
+      "long_wait_weight": 2.1,
+      "pedestrian_weight": 0.9
+     },
+     "metrics": {
+      "mean_wait_s": 17.43,
+      "over_60_count": 0.0,
+      "max_stop_s": 50.5,
+      "pedestrian_mean_wait_s": 12.31,
+      "unfinished": 19.33
+     },
+     "score": 9.481,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 103,
+      "long_wait_start": 11,
+      "long_wait_weight": 1.4,
+      "pedestrian_weight": 1.6
+     },
+     "metrics": {
+      "mean_wait_s": 16.59,
+      "over_60_count": 1.0,
+      "max_stop_s": 64.5,
+      "pedestrian_mean_wait_s": 14.54,
+      "unfinished": 10.67
+     },
+     "score": 8.864,
+     "meets_limits": false
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 51,
+      "starvation_limit": 85,
+      "long_wait_start": 23,
+      "long_wait_weight": 8.0,
+      "pedestrian_weight": 2.0
+     },
+     "metrics": {
+      "mean_wait_s": 18.1,
+      "over_60_count": 1.67,
+      "max_stop_s": 64.5,
+      "pedestrian_mean_wait_s": 11.85,
+      "unfinished": 13.67
+     },
+     "score": 9.405,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 32,
+      "starvation_limit": 21,
+      "long_wait_start": 47,
+      "long_wait_weight": 3.3,
+      "pedestrian_weight": 2.6
+     },
+     "metrics": {
+      "mean_wait_s": 19.3,
+      "over_60_count": 0.0,
+      "max_stop_s": 43.0,
+      "pedestrian_mean_wait_s": 12.14,
+      "unfinished": 32.67
+     },
+     "score": 11.754,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 0,
+   "chosen": 2,
+   "policy": {
+    "max_green": 72,
+    "starvation_limit": 35,
+    "long_wait_start": 14,
+    "long_wait_weight": 2.1,
+    "pedestrian_weight": 0.9
+   },
+   "tuning_score": 9.481,
+   "test": {
+    "mean_wait_s": 17.43,
+    "over_60_count": 0.0,
+    "max_stop_s": 50.0,
+    "pedestrian_mean_wait_s": 12.21,
+    "unfinished": 14.88
+   },
+   "test_score": 9.743,
+   "test_meets_limits": true
+  },
+  {
+   "method": "random",
+   "run": 9,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 55,
+      "starvation_limit": 75,
+      "long_wait_start": 59,
+      "long_wait_weight": 6.9,
+      "pedestrian_weight": 3.8
+     },
+     "metrics": {
+      "mean_wait_s": 16.85,
+      "over_60_count": 6.33,
+      "max_stop_s": 66.5,
+      "pedestrian_mean_wait_s": 12.23,
+      "unfinished": 7.33
+     },
+     "score": 9.981,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 87,
+      "starvation_limit": 53,
+      "long_wait_start": 5,
+      "long_wait_weight": 6.8,
+      "pedestrian_weight": 3.2
+     },
+     "metrics": {
+      "mean_wait_s": 18.01,
+      "over_60_count": 0.33,
+      "max_stop_s": 60.5,
+      "pedestrian_mean_wait_s": 11.93,
+      "unfinished": 26.0
+     },
+     "score": 10.59,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 57,
+      "starvation_limit": 35,
+      "long_wait_start": 13,
+      "long_wait_weight": 1.6,
+      "pedestrian_weight": 1.8
+     },
+     "metrics": {
+      "mean_wait_s": 18.21,
+      "over_60_count": 0.0,
+      "max_stop_s": 51.0,
+      "pedestrian_mean_wait_s": 12.18,
+      "unfinished": 29.0
+     },
+     "score": 10.978,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 36,
+      "starvation_limit": 78,
+      "long_wait_start": 51,
+      "long_wait_weight": 3.1,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 16.77,
+      "over_60_count": 0.0,
+      "max_stop_s": 59.0,
+      "pedestrian_mean_wait_s": 13.75,
+      "unfinished": 21.67
+     },
+     "score": 9.898,
+     "meets_limits": true
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 25,
+      "starvation_limit": 81,
+      "long_wait_start": 25,
+      "long_wait_weight": 0.4,
+      "pedestrian_weight": 3.7
+     },
+     "metrics": {
+      "mean_wait_s": 16.78,
+      "over_60_count": 0.0,
+      "max_stop_s": 49.0,
+      "pedestrian_mean_wait_s": 13.03,
+      "unfinished": 9.67
+     },
+     "score": 8.13,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 0,
+   "chosen": 5,
+   "policy": {
+    "max_green": 25,
+    "starvation_limit": 81,
+    "long_wait_start": 25,
+    "long_wait_weight": 0.4,
+    "pedestrian_weight": 3.7
+   },
+   "tuning_score": 8.13,
+   "test": {
+    "mean_wait_s": 16.46,
+    "over_60_count": 0.0,
+    "max_stop_s": 52.0,
+    "pedestrian_mean_wait_s": 12.51,
+    "unfinished": 6.12
+   },
+   "test_score": 7.885,
+   "test_meets_limits": true
+  },
+  {
+   "method": "local",
+   "run": 0,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 88,
+      "starvation_limit": 60,
+      "long_wait_start": 19,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 17.17,
+      "over_60_count": 16.67,
+      "max_stop_s": 71.0,
+      "pedestrian_mean_wait_s": 14.94,
+      "unfinished": 14.67
+     },
+     "score": 15.333,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 31,
+      "starvation_limit": 60,
+      "long_wait_start": 19,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 4.0
+     },
+     "metrics": {
+      "mean_wait_s": 16.31,
+      "over_60_count": 0.0,
+      "max_stop_s": 56.0,
+      "pedestrian_mean_wait_s": 14.29,
+      "unfinished": 8.0
+     },
+     "score": 8.016,
+     "meets_limits": true
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 64,
+      "starvation_limit": 60,
+      "long_wait_start": 9,
+      "long_wait_weight": 0.7,
+      "pedestrian_weight": 4.0
+     },
+     "metrics": {
+      "mean_wait_s": 15.63,
+      "over_60_count": 11.33,
+      "max_stop_s": 71.5,
+      "pedestrian_mean_wait_s": 13.87,
+      "unfinished": 12.0
+     },
+     "score": 12.426,
+     "meets_limits": false
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 31,
+      "starvation_limit": 79,
+      "long_wait_start": 19,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 4.0
+     },
+     "metrics": {
+      "mean_wait_s": 17.28,
+      "over_60_count": 0.0,
+      "max_stop_s": 56.0,
+      "pedestrian_mean_wait_s": 12.59,
+      "unfinished": 11.33
+     },
+     "score": 8.404,
+     "meets_limits": true
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 76,
+      "starvation_limit": 87,
+      "long_wait_start": 19,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 3.3
+     },
+     "metrics": {
+      "mean_wait_s": 18.88,
+      "over_60_count": 8.67,
+      "max_stop_s": 114.0,
+      "pedestrian_mean_wait_s": 13.87,
+      "unfinished": 15.67
+     },
+     "score": 12.805,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 0,
+   "chosen": 2,
+   "policy": {
+    "max_green": 31,
+    "starvation_limit": 60,
+    "long_wait_start": 19,
+    "long_wait_weight": 2,
+    "pedestrian_weight": 4.0
+   },
+   "tuning_score": 8.016,
+   "test": {
+    "mean_wait_s": 16.77,
+    "over_60_count": 0.0,
+    "max_stop_s": 59.0,
+    "pedestrian_mean_wait_s": 13.44,
+    "unfinished": 7.0
+   },
+   "test_score": 8.317,
+   "test_meets_limits": true
+  },
+  {
+   "method": "local",
+   "run": 1,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 60,
+      "long_wait_start": 47,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 15.76,
+      "over_60_count": 23.67,
+      "max_stop_s": 74.0,
+      "pedestrian_mean_wait_s": 15.11,
+      "unfinished": 6.0
+     },
+     "score": 16.362,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 112,
+      "long_wait_start": 12,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 15.9,
+      "over_60_count": 10.67,
+      "max_stop_s": 71.0,
+      "pedestrian_mean_wait_s": 15.67,
+      "unfinished": 0.0
+     },
+     "score": 10.958,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 49,
+      "long_wait_start": 12,
+      "long_wait_weight": 9.6,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 15.61,
+      "over_60_count": 0.33,
+      "max_stop_s": 61.0,
+      "pedestrian_mean_wait_s": 13.87,
+      "unfinished": 10.67
+     },
+     "score": 8.239,
+     "meets_limits": false
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 49,
+      "long_wait_start": 58,
+      "long_wait_weight": 9.6,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 16.42,
+      "over_60_count": 8.0,
+      "max_stop_s": 70.0,
+      "pedestrian_mean_wait_s": 14.71,
+      "unfinished": 12.0
+     },
+     "score": 11.578,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 49,
+      "long_wait_start": 57,
+      "long_wait_weight": 9.6,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 16.42,
+      "over_60_count": 8.0,
+      "max_stop_s": 70.0,
+      "pedestrian_mean_wait_s": 14.71,
+      "unfinished": 12.0
+     },
+     "score": 11.578,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 0,
+   "chosen": 3,
+   "policy": {
+    "max_green": 45,
+    "starvation_limit": 49,
+    "long_wait_start": 12,
+    "long_wait_weight": 9.6,
+    "pedestrian_weight": 1.5
+   },
+   "tuning_score": 8.239,
+   "test": {
+    "mean_wait_s": 16.23,
+    "over_60_count": 1.62,
+    "max_stop_s": 64.5,
+    "pedestrian_mean_wait_s": 13.91,
+    "unfinished": 7.12
+   },
+   "test_score": 8.772,
+   "test_meets_limits": false
+  },
+  {
+   "method": "local",
+   "run": 2,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 53,
+      "starvation_limit": 60,
+      "long_wait_start": 30,
+      "long_wait_weight": 4.5,
+      "pedestrian_weight": 3.4
+     },
+     "metrics": {
+      "mean_wait_s": 15.75,
+      "over_60_count": 0.33,
+      "max_stop_s": 63.0,
+      "pedestrian_mean_wait_s": 13.51,
+      "unfinished": 9.0
+     },
+     "score": 7.981,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 50,
+      "starvation_limit": 60,
+      "long_wait_start": 30,
+      "long_wait_weight": 4.5,
+      "pedestrian_weight": 3.4
+     },
+     "metrics": {
+      "mean_wait_s": 16.37,
+      "over_60_count": 14.0,
+      "max_stop_s": 68.0,
+      "pedestrian_mean_wait_s": 13.86,
+      "unfinished": 7.67
+     },
+     "score": 12.997,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 53,
+      "starvation_limit": 60,
+      "long_wait_start": 49,
+      "long_wait_weight": 4.5,
+      "pedestrian_weight": 3.4
+     },
+     "metrics": {
+      "mean_wait_s": 17.65,
+      "over_60_count": 22.0,
+      "max_stop_s": 73.5,
+      "pedestrian_mean_wait_s": 14.85,
+      "unfinished": 3.67
+     },
+     "score": 15.88,
+     "meets_limits": false
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 53,
+      "starvation_limit": 68,
+      "long_wait_start": 21,
+      "long_wait_weight": 4.5,
+      "pedestrian_weight": 1.4
+     },
+     "metrics": {
+      "mean_wait_s": 17.97,
+      "over_60_count": 5.33,
+      "max_stop_s": 72.0,
+      "pedestrian_mean_wait_s": 12.87,
+      "unfinished": 16.0
+     },
+     "score": 11.211,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 59,
+      "starvation_limit": 60,
+      "long_wait_start": 30,
+      "long_wait_weight": 4.5,
+      "pedestrian_weight": 2.1
+     },
+     "metrics": {
+      "mean_wait_s": 16.81,
+      "over_60_count": 12.33,
+      "max_stop_s": 71.5,
+      "pedestrian_mean_wait_s": 13.12,
+      "unfinished": 9.67
+     },
+     "score": 12.638,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 0,
+   "chosen": 1,
+   "policy": {
+    "max_green": 53,
+    "starvation_limit": 60,
+    "long_wait_start": 30,
+    "long_wait_weight": 4.5,
+    "pedestrian_weight": 3.4
+   },
+   "tuning_score": 7.981,
+   "test": {
+    "mean_wait_s": 16.07,
+    "over_60_count": 0.62,
+    "max_stop_s": 62.0,
+    "pedestrian_mean_wait_s": 12.94,
+    "unfinished": 10.38
+   },
+   "test_score": 8.864,
+   "test_meets_limits": false
+  },
+  {
+   "method": "local",
+   "run": 3,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 50,
+      "starvation_limit": 60,
+      "long_wait_start": 30,
+      "long_wait_weight": 3.9,
+      "pedestrian_weight": 4.3
+     },
+     "metrics": {
+      "mean_wait_s": 15.92,
+      "over_60_count": 18.67,
+      "max_stop_s": 72.0,
+      "pedestrian_mean_wait_s": 14.73,
+      "unfinished": 7.33
+     },
+     "score": 14.695,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 50,
+      "starvation_limit": 60,
+      "long_wait_start": 30,
+      "long_wait_weight": 3.9,
+      "pedestrian_weight": 0.8
+     },
+     "metrics": {
+      "mean_wait_s": 16.99,
+      "over_60_count": 4.0,
+      "max_stop_s": 68.0,
+      "pedestrian_mean_wait_s": 13.71,
+      "unfinished": 13.67
+     },
+     "score": 10.312,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 26,
+      "starvation_limit": 60,
+      "long_wait_start": 38,
+      "long_wait_weight": 10.0,
+      "pedestrian_weight": 0.8
+     },
+     "metrics": {
+      "mean_wait_s": 17.78,
+      "over_60_count": 0.0,
+      "max_stop_s": 49.5,
+      "pedestrian_mean_wait_s": 12.5,
+      "unfinished": 21.33
+     },
+     "score": 9.88,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 26,
+      "starvation_limit": 61,
+      "long_wait_start": 38,
+      "long_wait_weight": 5.9,
+      "pedestrian_weight": 0.9
+     },
+     "metrics": {
+      "mean_wait_s": 18.92,
+      "over_60_count": 4.0,
+      "max_stop_s": 106.0,
+      "pedestrian_mean_wait_s": 15.86,
+      "unfinished": 13.0
+     },
+     "score": 11.126,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 23,
+      "starvation_limit": 23,
+      "long_wait_start": 38,
+      "long_wait_weight": 10.0,
+      "pedestrian_weight": 0.8
+     },
+     "metrics": {
+      "mean_wait_s": 19.73,
+      "over_60_count": 2.67,
+      "max_stop_s": 127.0,
+      "pedestrian_mean_wait_s": 12.6,
+      "unfinished": 24.33
+     },
+     "score": 11.787,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 0,
+   "chosen": 3,
+   "policy": {
+    "max_green": 26,
+    "starvation_limit": 60,
+    "long_wait_start": 38,
+    "long_wait_weight": 10.0,
+    "pedestrian_weight": 0.8
+   },
+   "tuning_score": 9.88,
+   "test": {
+    "mean_wait_s": 18.22,
+    "over_60_count": 0.0,
+    "max_stop_s": 53.5,
+    "pedestrian_mean_wait_s": 12.7,
+    "unfinished": 22.12
+   },
+   "test_score": 11.423,
+   "test_meets_limits": true
+  },
+  {
+   "method": "local",
+   "run": 4,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 60,
+      "long_wait_start": 30,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 0.6
+     },
+     "metrics": {
+      "mean_wait_s": 16.59,
+      "over_60_count": 22.33,
+      "max_stop_s": 67.5,
+      "pedestrian_mean_wait_s": 15.97,
+      "unfinished": 9.33
+     },
+     "score": 16.706,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 64,
+      "long_wait_start": 30,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 0.6
+     },
+     "metrics": {
+      "mean_wait_s": 15.28,
+      "over_60_count": 24.67,
+      "max_stop_s": 73.5,
+      "pedestrian_mean_wait_s": 14.97,
+      "unfinished": 9.0
+     },
+     "score": 16.983,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 60,
+      "long_wait_start": 7,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 0.6
+     },
+     "metrics": {
+      "mean_wait_s": 16.14,
+      "over_60_count": 22.33,
+      "max_stop_s": 76.0,
+      "pedestrian_mean_wait_s": 14.5,
+      "unfinished": 9.0
+     },
+     "score": 16.268,
+     "meets_limits": false
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 76,
+      "long_wait_start": 8,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 4.8
+     },
+     "metrics": {
+      "mean_wait_s": 17.32,
+      "over_60_count": 13.67,
+      "max_stop_s": 70.0,
+      "pedestrian_mean_wait_s": 14.24,
+      "unfinished": 12.0
+     },
+     "score": 13.786,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 55,
+      "starvation_limit": 91,
+      "long_wait_start": 29,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 4.8
+     },
+     "metrics": {
+      "mean_wait_s": 17.53,
+      "over_60_count": 2.33,
+      "max_stop_s": 70.0,
+      "pedestrian_mean_wait_s": 15.58,
+      "unfinished": 6.33
+     },
+     "score": 9.195,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 0,
+   "chosen": 5,
+   "policy": {
+    "max_green": 55,
+    "starvation_limit": 91,
+    "long_wait_start": 29,
+    "long_wait_weight": 2,
+    "pedestrian_weight": 4.8
+   },
+   "tuning_score": 9.195,
+   "test": {
+    "mean_wait_s": 17.44,
+    "over_60_count": 4.62,
+    "max_stop_s": 75.5,
+    "pedestrian_mean_wait_s": 15.29,
+    "unfinished": 2.88
+   },
+   "test_score": 9.434,
+   "test_meets_limits": false
+  },
+  {
+   "method": "local",
+   "run": 5,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 60,
+      "long_wait_start": 5,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 2.6
+     },
+     "metrics": {
+      "mean_wait_s": 16.26,
+      "over_60_count": 42.33,
+      "max_stop_s": 72.5,
+      "pedestrian_mean_wait_s": 16.61,
+      "unfinished": 18.33
+     },
+     "score": 25.24,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 54,
+      "starvation_limit": 60,
+      "long_wait_start": 22,
+      "long_wait_weight": 3.1,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 17.44,
+      "over_60_count": 6.0,
+      "max_stop_s": 72.0,
+      "pedestrian_mean_wait_s": 15.07,
+      "unfinished": 4.67
+     },
+     "score": 10.185,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 54,
+      "starvation_limit": 103,
+      "long_wait_start": 22,
+      "long_wait_weight": 2.1,
+      "pedestrian_weight": 2.3
+     },
+     "metrics": {
+      "mean_wait_s": 15.89,
+      "over_60_count": 10.33,
+      "max_stop_s": 66.5,
+      "pedestrian_mean_wait_s": 12.67,
+      "unfinished": 3.67
+     },
+     "score": 10.769,
+     "meets_limits": false
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 54,
+      "starvation_limit": 98,
+      "long_wait_start": 22,
+      "long_wait_weight": 2.0,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 16.06,
+      "over_60_count": 3.67,
+      "max_stop_s": 70.5,
+      "pedestrian_mean_wait_s": 11.36,
+      "unfinished": 2.33
+     },
+     "score": 7.963,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 54,
+      "starvation_limit": 98,
+      "long_wait_start": 20,
+      "long_wait_weight": 0.3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 16.51,
+      "over_60_count": 64.33,
+      "max_stop_s": 82.0,
+      "pedestrian_mean_wait_s": 18.43,
+      "unfinished": 16.0
+     },
+     "score": 33.329,
+     "meets_limits": false
+    }
+   ],
+   "rejected": 0,
+   "chosen": 4,
+   "policy": {
+    "max_green": 54,
+    "starvation_limit": 98,
+    "long_wait_start": 22,
+    "long_wait_weight": 2.0,
+    "pedestrian_weight": 1.5
+   },
+   "tuning_score": 7.963,
+   "test": {
+    "mean_wait_s": 16.65,
+    "over_60_count": 9.75,
+    "max_stop_s": 79.0,
+    "pedestrian_mean_wait_s": 12.18,
+    "unfinished": 8.38
+   },
+   "test_score": 11.175,
+   "test_meets_limits": false
+  },
+  {
+   "method": "local",
+   "run": 6,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 15,
+      "starvation_limit": 60,
+      "long_wait_start": 30,
+      "long_wait_weight": 1.3,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 19.14,
+      "over_60_count": 0.0,
+      "max_stop_s": 44.0,
+      "pedestrian_mean_wait_s": 12.02,
+      "unfinished": 30.67
+     },
+     "score": 11.418,
+     "meets_limits": true
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 64,
+      "starvation_limit": 85,
+      "long_wait_start": 30,
+      "long_wait_weight": 3.0,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 16.97,
+      "over_60_count": 34.0,
+      "max_stop_s": 89.0,
+      "pedestrian_mean_wait_s": 13.63,
+      "unfinished": 14.33
+     },
+     "score": 21.291,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 15,
+      "starvation_limit": 60,
+      "long_wait_start": 18,
+      "long_wait_weight": 6.1,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 19.04,
+      "over_60_count": 0.0,
+      "max_stop_s": 45.5,
+      "pedestrian_mean_wait_s": 11.59,
+      "unfinished": 12.33
+     },
+     "score": 8.811,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 15,
+      "starvation_limit": 60,
+      "long_wait_start": 18,
+      "long_wait_weight": 6.1,
+      "pedestrian_weight": 0.1
+     },
+     "metrics": {
+      "mean_wait_s": 20.68,
+      "over_60_count": 0.0,
+      "max_stop_s": 42.5,
+      "pedestrian_mean_wait_s": 12.38,
+      "unfinished": 57.67
+     },
+     "score": 15.567,
+     "meets_limits": true
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 15,
+      "starvation_limit": 22,
+      "long_wait_start": 18,
+      "long_wait_weight": 6.1,
+      "pedestrian_weight": 0.6
+     },
+     "metrics": {
+      "mean_wait_s": 19.78,
+      "over_60_count": 0.0,
+      "max_stop_s": 43.5,
+      "pedestrian_mean_wait_s": 12.14,
+      "unfinished": 36.67
+     },
+     "score": 12.425,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 0,
+   "chosen": 3,
+   "policy": {
+    "max_green": 15,
+    "starvation_limit": 60,
+    "long_wait_start": 18,
+    "long_wait_weight": 6.1,
+    "pedestrian_weight": 1.5
+   },
+   "tuning_score": 8.811,
+   "test": {
+    "mean_wait_s": 18.21,
+    "over_60_count": 0.0,
+    "max_stop_s": 44.5,
+    "pedestrian_mean_wait_s": 11.68,
+    "unfinished": 12.75
+   },
+   "test_score": 9.433,
+   "test_meets_limits": true
+  },
+  {
+   "method": "local",
+   "run": 7,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 45,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 2.7
+     },
+     "metrics": {
+      "mean_wait_s": 17.71,
+      "over_60_count": 0.0,
+      "max_stop_s": 48.5,
+      "pedestrian_mean_wait_s": 12.67,
+      "unfinished": 15.0
+     },
+     "score": 9.031,
+     "meets_limits": true
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 74,
+      "long_wait_start": 45,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 2.5
+     },
+     "metrics": {
+      "mean_wait_s": 17.81,
+      "over_60_count": 24.67,
+      "max_stop_s": 72.5,
+      "pedestrian_mean_wait_s": 15.2,
+      "unfinished": 15.33
+     },
+     "score": 18.548,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 78,
+      "long_wait_start": 45,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 2.7
+     },
+     "metrics": {
+      "mean_wait_s": 17.93,
+      "over_60_count": 6.0,
+      "max_stop_s": 76.5,
+      "pedestrian_mean_wait_s": 17.25,
+      "unfinished": 6.33
+     },
+     "score": 10.947,
+     "meets_limits": false
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 34,
+      "long_wait_weight": 0.3,
+      "pedestrian_weight": 2.7
+     },
+     "metrics": {
+      "mean_wait_s": 18.89,
+      "over_60_count": 4.0,
+      "max_stop_s": 137.0,
+      "pedestrian_mean_wait_s": 14.44,
+      "unfinished": 19.0
+     },
+     "score": 11.67,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 30,
+      "long_wait_start": 45,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 1.5
+     },
+     "metrics": {
+      "mean_wait_s": 17.6,
+      "over_60_count": 0.0,
+      "max_stop_s": 53.5,
+      "pedestrian_mean_wait_s": 13.21,
+      "unfinished": 8.67
+     },
+     "score": 8.241,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 0,
+   "chosen": 5,
+   "policy": {
+    "max_green": 45,
+    "starvation_limit": 30,
+    "long_wait_start": 45,
+    "long_wait_weight": 2,
+    "pedestrian_weight": 1.5
+   },
+   "tuning_score": 8.241,
+   "test": {
+    "mean_wait_s": 17.64,
+    "over_60_count": 0.0,
+    "max_stop_s": 49.0,
+    "pedestrian_mean_wait_s": 12.82,
+    "unfinished": 10.5
+   },
+   "test_score": 9.084,
+   "test_meets_limits": true
+  },
+  {
+   "method": "local",
+   "run": 8,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 60,
+      "long_wait_start": 48,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 2.3
+     },
+     "metrics": {
+      "mean_wait_s": 18.16,
+      "over_60_count": 14.0,
+      "max_stop_s": 71.0,
+      "pedestrian_mean_wait_s": 17.16,
+      "unfinished": 5.0
+     },
+     "score": 13.718,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 42,
+      "long_wait_start": 48,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 2.3
+     },
+     "metrics": {
+      "mean_wait_s": 16.84,
+      "over_60_count": 2.0,
+      "max_stop_s": 62.5,
+      "pedestrian_mean_wait_s": 14.07,
+      "unfinished": 17.0
+     },
+     "score": 10.067,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 103,
+      "long_wait_start": 48,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 2.3
+     },
+     "metrics": {
+      "mean_wait_s": 17.36,
+      "over_60_count": 20.67,
+      "max_stop_s": 70.0,
+      "pedestrian_mean_wait_s": 16.39,
+      "unfinished": 0.0
+     },
+     "score": 15.109,
+     "meets_limits": false
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 55,
+      "long_wait_start": 48,
+      "long_wait_weight": 2,
+      "pedestrian_weight": 2.3
+     },
+     "metrics": {
+      "mean_wait_s": 16.25,
+      "over_60_count": 31.33,
+      "max_stop_s": 68.5,
+      "pedestrian_mean_wait_s": 16.48,
+      "unfinished": 5.0
+     },
+     "score": 19.395,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 42,
+      "long_wait_start": 56,
+      "long_wait_weight": 5.2,
+      "pedestrian_weight": 2.3
+     },
+     "metrics": {
+      "mean_wait_s": 19.17,
+      "over_60_count": 0.0,
+      "max_stop_s": 59.0,
+      "pedestrian_mean_wait_s": 13.95,
+      "unfinished": 9.0
+     },
+     "score": 8.833,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 0,
+   "chosen": 5,
+   "policy": {
+    "max_green": 45,
+    "starvation_limit": 42,
+    "long_wait_start": 56,
+    "long_wait_weight": 5.2,
+    "pedestrian_weight": 2.3
+   },
+   "tuning_score": 8.833,
+   "test": {
+    "mean_wait_s": 18.26,
+    "over_60_count": 0.0,
+    "max_stop_s": 60.0,
+    "pedestrian_mean_wait_s": 14.16,
+    "unfinished": 3.62
+   },
+   "test_score": 8.199,
+   "test_meets_limits": true
+  },
+  {
+   "method": "local",
+   "run": 9,
+   "goal": null,
+   "trials": [
+    {
+     "number": 1,
+     "policy": {
+      "max_green": 45,
+      "starvation_limit": 60,
+      "long_wait_start": 30,
+      "long_wait_weight": 7.7,
+      "pedestrian_weight": 3.4
+     },
+     "metrics": {
+      "mean_wait_s": 17.28,
+      "over_60_count": 3.33,
+      "max_stop_s": 66.5,
+      "pedestrian_mean_wait_s": 12.26,
+      "unfinished": 19.0
+     },
+     "score": 10.598,
+     "meets_limits": false
+    },
+    {
+     "number": 2,
+     "policy": {
+      "max_green": 65,
+      "starvation_limit": 60,
+      "long_wait_start": 30,
+      "long_wait_weight": 6.3,
+      "pedestrian_weight": 3.4
+     },
+     "metrics": {
+      "mean_wait_s": 15.52,
+      "over_60_count": 3.33,
+      "max_stop_s": 68.0,
+      "pedestrian_mean_wait_s": 13.38,
+      "unfinished": 5.33
+     },
+     "score": 8.487,
+     "meets_limits": false
+    },
+    {
+     "number": 3,
+     "policy": {
+      "max_green": 65,
+      "starvation_limit": 39,
+      "long_wait_start": 30,
+      "long_wait_weight": 6.3,
+      "pedestrian_weight": 3.4
+     },
+     "metrics": {
+      "mean_wait_s": 17.03,
+      "over_60_count": 0.0,
+      "max_stop_s": 54.0,
+      "pedestrian_mean_wait_s": 12.09,
+      "unfinished": 5.33
+     },
+     "score": 7.427,
+     "meets_limits": true
+    },
+    {
+     "number": 4,
+     "policy": {
+      "max_green": 65,
+      "starvation_limit": 113,
+      "long_wait_start": 34,
+      "long_wait_weight": 6.3,
+      "pedestrian_weight": 3.4
+     },
+     "metrics": {
+      "mean_wait_s": 17.24,
+      "over_60_count": 11.33,
+      "max_stop_s": 79.0,
+      "pedestrian_mean_wait_s": 12.97,
+      "unfinished": 10.0
+     },
+     "score": 12.403,
+     "meets_limits": false
+    },
+    {
+     "number": 5,
+     "policy": {
+      "max_green": 55,
+      "starvation_limit": 39,
+      "long_wait_start": 35,
+      "long_wait_weight": 6.3,
+      "pedestrian_weight": 3.4
+     },
+     "metrics": {
+      "mean_wait_s": 16.51,
+      "over_60_count": 0.0,
+      "max_stop_s": 54.5,
+      "pedestrian_mean_wait_s": 12.55,
+      "unfinished": 10.0
+     },
+     "score": 8.015,
+     "meets_limits": true
+    }
+   ],
+   "rejected": 0,
+   "chosen": 3,
+   "policy": {
+    "max_green": 65,
+    "starvation_limit": 39,
+    "long_wait_start": 30,
+    "long_wait_weight": 6.3,
+    "pedestrian_weight": 3.4
+   },
+   "tuning_score": 7.427,
+   "test": {
+    "mean_wait_s": 16.25,
+    "over_60_count": 0.0,
+    "max_stop_s": 54.5,
+    "pedestrian_mean_wait_s": 12.32,
+    "unfinished": 5.62
+   },
+   "test_score": 7.698,
+   "test_meets_limits": true
+  }
+ ]
+}
