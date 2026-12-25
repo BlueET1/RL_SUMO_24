@@ -14,6 +14,7 @@ import webbrowser
 from camera import Camera, STALE_SECONDS
 from clearance_planner import find_clearance_plan
 from dqn import DQN
+from llm_agent import AgentRun
 from observed_signals import infer_schedule, replay_reference
 from ppo import PPO
 from traffic_agent import DEFAULT_GOAL, GOALS, TrafficAgent
@@ -58,6 +59,7 @@ class Console:
         self.csv_traffic = None
         self.initial_green = 0
         self.video_replay = None
+        self.agent_run = None
         self.plan_key = None
         self.clearance_plan = None
         self.agent_only = True
@@ -328,7 +330,27 @@ class Console:
                          "camera_kind": camera["kind"] if plan and camera else ""})
         return self.state(mode, motion)
 
+    def start_agent(self, payload):
+        if self.agent_run and self.agent_run.snapshot()["status"] == "running":
+            raise ValueError("Agent 仍在執行上一個目標，請先停止或稍候。")
+        scene = self.video_import.scene_result(payload.get("scene_id"))
+        if scene is None:
+            raise ValueError("請先搜尋路口或載入棒球場。")
+        self.agent_run = AgentRun(scene[0], payload.get("config"), payload.get("goal"), payload["scene_id"])
+        self.agent_run.start()
+        return self.agent_run.snapshot()
+
+    def stop_agent(self, payload):
+        if self.agent_run:
+            self.agent_run.stop()
+        return self.agent_state()
+
+    def agent_state(self):
+        return self.agent_run.snapshot() if self.agent_run else {"status": "idle"}
+
     def close(self):
+        if self.agent_run:
+            self.agent_run.stop()
         if self.env is not None:
             self.env.close()
 
@@ -352,6 +374,9 @@ class Handler(BaseHTTPRequestHandler):
         self.respond(code, json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8"))
 
     def do_GET(self):
+        if self.path == "/api/agent":
+            self.json(self.console.agent_state())
+            return
         if self.path == "/api/video":
             self.json(self.console.video_import.snapshot())
             return
@@ -509,7 +534,8 @@ class Handler(BaseHTTPRequestHandler):
             except (ValueError, RecursionError) as error:
                 self.json({"error": str(error)}, 400)
             return
-        actions = {"/api/start": self.console.start, "/api/step": self.console.step,
+        actions = {"/api/agent": self.console.start_agent, "/api/agent/stop": self.console.stop_agent,
+                   "/api/start": self.console.start, "/api/step": self.console.step,
                    "/api/resume": self.console.resume, "/api/mode": self.console.mode,
                    "/api/camera/region": self.console.camera_region}
         if self.path not in actions:

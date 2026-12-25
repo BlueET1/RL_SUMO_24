@@ -4,8 +4,8 @@ import os
 import re
 from urllib.request import Request, urlopen
 
-MODEL = os.getenv("TRAFFIC_LLM_MODEL", "qwen2.5:3b")
-TOOLS = ["search", "stadium", "scale", "review", "clarify"]
+MODEL = os.getenv("TRAFFIC_LLM_MODEL", "qwen3:8b")
+TOOLS = ["search", "stadium", "scale", "review", "optimize", "clarify"]
 PLAN = {
     "type": "object",
     "properties": {
@@ -17,20 +17,22 @@ PLAN = {
 }
 INSTRUCTIONS = """你是台灣 SUMO 路口助理，請只選一個工具。search 搜尋單一路口，
 roads 只放縣市行政區及路名，兩條路用與連接，例如臺中市南區 興大路與學府路。
-附近路口不附地名時 roads 空白，不能猜測地點。stadium 載入既有棒球場散場範例。
+附近路口不附地名時 roads 空白，不能猜測地點。stadium 只載入既有棒球場散場範例，沒有提出改善目標時才選。
 scale 調整當前場景的車輛數，percent 是相對原始需求的百分比，增加30%填130，減少20%填80，恢復原始填100。
-其他工具 percent 填100。review 解讀目前模擬結果、比較、久候或提出改善建議。
+其他工具 percent 填100。review 只解讀目前模擬結果、比較或久候情形。
+optimize 使用者提出想達成的目標，要你自動調整或優化號誌策略，例如縮短等待、避免久候、照顧行人。
+同時提到球場與改善目標時選 optimize，系統會自動載入球場。
 無法處理的任務（含修改行人數、真的控制號誌、多路口排序）選 clarify。"""
 
 
-def chat(instruction, payload, schema):
-    body = {"model": MODEL, "stream": False, "format": schema,
-            "options": {"temperature": 0, "num_predict": 300},
+def chat(instruction, payload, schema, num_predict=300, timeout=60):
+    body = {"model": MODEL, "stream": False, "format": schema, "think": False,
+            "options": {"temperature": 0, "num_predict": num_predict, "num_ctx": 8192},
             "messages": [{"role": "system", "content": instruction},
                          {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}]}
     request = Request("http://127.0.0.1:11434/api/chat", json.dumps(body).encode(),
                       {"Content-Type": "application/json"})
-    with urlopen(request, timeout=60) as response:
+    with urlopen(request, timeout=timeout) as response:
         answer = json.load(response)["message"]["content"]
     result = json.loads(answer)
     if not isinstance(result, dict):
@@ -51,6 +53,8 @@ def builtin(text):
         tool = "scale"
     elif re.search("恢復原始|還原車流", text):
         tool = "scale"
+    elif re.search("自動調整|優化|最佳化", text):
+        tool = "optimize"
     elif re.search("比較|等待|停等|久候|結果|為什麼|改善|分析目前|分析當前", text):
         tool = "review"
     elif "棒球場" in text:

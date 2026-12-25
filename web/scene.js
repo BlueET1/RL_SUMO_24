@@ -238,9 +238,9 @@ const videoScene = (() => {
     setMode("signal");
   }
 
-  let original = null, percent = 100;
+  let original = null, percent = 100, policy = null;
   function sceneConfig() {
-    return {percent, center, arms: arms.slice(), lane_counts: laneCounts.map(pair => pair.slice()), ring_radius: layout.value === "roundabout" ? Number(radius.value) / 100 : 0};
+    return {...(policy && {policy}), percent, center, arms: arms.slice(), lane_counts: laneCounts.map(pair => pair.slice()), ring_radius: layout.value === "roundabout" ? Number(radius.value) / 100 : 0};
   }
 
   async function simulate(config) {
@@ -568,7 +568,7 @@ const videoScene = (() => {
   }
 
   function recordPlayback(time, state, action) {
-    const plan = commands.length ? "操作後時序" : simulation.comparison.agent ? "Q-learning 即時調整" : "SUMO 預設規則";
+    const plan = commands.length ? "操作後時序" : policy ? "LLM Agent 調整後的策略" : simulation.comparison.agent ? "Q-learning 即時調整" : "SUMO 預設規則";
     record(time, "自動交管", plan, describeSignal(state), action);
   }
 
@@ -717,9 +717,8 @@ const videoScene = (() => {
     rows.replaceChildren();
     const replayName = basis === "fixed" ? "SUMO 預設固定時制"
       : hasBackground ? "影片推估時序的 SUMO 重播" : "CSV 過線時序的 SUMO 重播";
-    const rlName = "Q-learning（加久候懲罰）";
-    const series = [[rlName, agent]];
-    series.push([replayName, baseline]);
+    const rlName = policy ? "LLM Agent 調整後的 Q-learning" : "Q-learning（加久候懲罰）";
+    const series = [[rlName, agent], [replayName, baseline]];
     if (controlled) series.push(["操作後模擬", controlled]);
     $("pedestrians-arrived-header").hidden = $("pedestrian-wait-header").hidden = !showPedestrians;
     for (const [name, result] of series) {
@@ -762,7 +761,7 @@ const videoScene = (() => {
         const difference = baseline.mean_wait_s - agent.mean_wait_s;
         const reference = basis === "observed" ? "影片推估時序" : "SUMO 固定時制";
         summary = Math.abs(difference) < .005 ? "兩組平均停等相同。"
-          : `Q-learning 比${reference}平均每輛車${difference > 0 ? "少" : "多"}停等 ${Math.abs(difference).toFixed(2)} 秒。`;
+          : `${policy ? "調整後的 Q-learning" : "Q-learning"} 比${reference}平均每輛車${difference > 0 ? "少" : "多"}停等 ${Math.abs(difference).toFixed(2)} 秒。`;
       }
     }
     $("scene-comparison-summary").textContent = summary;
@@ -790,7 +789,7 @@ const videoScene = (() => {
     pause();
     if (simulation) renderControl(Math.floor(position * 2) / 2, true);
     slider.disabled = play.disabled = $("reset").disabled = $("scene-edit").disabled = true;
-    status.textContent = "正在用 SUMO 訓練並試跑逐步號誌控制…";
+    status.textContent = policy ? "正在套用 LLM Agent 選定的策略…" : "正在用 SUMO 訓練並試跑逐步號誌控制…";
     try {
       const config = sceneConfig();
       const data = await simulate(config);
@@ -817,7 +816,8 @@ const videoScene = (() => {
       position = 0;
       slider.max = data.duration;
       slider.disabled = play.disabled = !data.duration;
-      $("scene-control-note").textContent = data.comparison.agent ? "自動播放呈現逐步 Q-learning 決策，可手動調整"
+      $("scene-control-note").textContent = policy ? "自動播放呈現 LLM Agent 調整後的 Q-learning 決策，可手動調整"
+        : data.comparison.agent ? "自動播放呈現逐步 Q-learning 決策，可手動調整"
         : data.comparison.signalized ? "自動播放使用 SUMO 預設時制" : "圓環依 SUMO 讓車規則運行";
       renderComparison(data);
       $("scene-phase").textContent = data.signals.length ? "SUMO 號誌同步" : "圓環讓車";
@@ -916,6 +916,7 @@ const videoScene = (() => {
     pause();
     original = {id, filename, note};
     percent = scale;
+    policy = null;
     if (scale !== 100) {
       filename += " × " + scale + "%";
       note += " 本輪車流為原始需求的 " + scale + "%，行人需求維持原設定。";
@@ -977,5 +978,24 @@ const videoScene = (() => {
     await open(original.id, original.filename, original.note, scale);
   }
 
-  return {open, pause, metrics, rescale};
+  // The agent tunes the junction and demand that are on screen, without manual signal commands.
+  function request() {
+    if (!simulation || !original) return null;
+    const {policy: _, ...config} = runningConfig;
+    return {scene_id: original.id, config};
+  }
+
+  async function applyPolicy(chosen) {
+    if (acting || building) throw Error("請等目前的模擬完成。");
+    const previous = policy;
+    policy = chosen;
+    const before = simulation;
+    await generate();
+    if (simulation === before) {
+      policy = previous;
+      throw Error(status.textContent);
+    }
+  }
+
+  return {open, pause, metrics, rescale, request, applyPolicy};
 })();

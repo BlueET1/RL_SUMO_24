@@ -9,11 +9,28 @@ from signal_planning import ALL_RED, MIN_GREEN, YELLOW
 STEP = .5
 DECISION_INTERVAL = 5
 TRAINING_EPISODES = 12
-MAX_GREEN_WITH_DEMAND = 45
-STARVATION_LIMIT = 60
-LONG_WAIT_START = 30
-LONG_WAIT_WEIGHT = 2
-PEDESTRIAN_WEIGHT = 1.5
+LONG_WAIT_REPORT_S = 60
+SEED = 981
+# Tunable strategy settings as (default, minimum, maximum). Signal safety times are not tunable.
+POLICY_LIMITS = {
+    "max_green": (45, 15, 90),
+    "starvation_limit": (60, 20, 120),
+    "long_wait_start": (30, 5, 60),
+    "long_wait_weight": (2, 0, 10),
+    "pedestrian_weight": (1.5, 0, 5),
+}
+DEFAULT_POLICY = {name: limits[0] for name, limits in POLICY_LIMITS.items()}
+
+
+def check_policy(policy):
+    """Return a complete policy, rejecting unknown names and out-of-range values."""
+    if not isinstance(policy, dict) or not set(policy) <= set(POLICY_LIMITS):
+        raise ValueError("策略參數名稱無效。")
+    for name, value in policy.items():
+        _, low, high = POLICY_LIMITS[name]
+        if type(value) not in (int, float) or not low <= value <= high:
+            raise ValueError(f"{name} 須介於 {low} 到 {high}。")
+    return DEFAULT_POLICY | policy
 
 
 def observe(sumo, ingresses, demand):
@@ -31,7 +48,7 @@ def observe(sumo, ingresses, demand):
     return counts, waiting, stops
 
 
-def phase_choices(phases, active, age, counts, waiting):
+def phase_choices(phases, active, age, counts, waiting, policy=DEFAULT_POLICY):
     pressure = [sum(counts.get(move, 0) for move in movements) for movements in phases]
     oldest = [max((waiting.get(move, 0) for move in movements), default=0) for movements in phases]
     # A competing phase must serve demand that the active phase cannot serve.
@@ -43,10 +60,10 @@ def phase_choices(phases, active, age, counts, waiting):
     longest = max(alternatives, key=lambda i: (oldest[i], pressure[i]))
     state = (min(3, int(pressure[active] // 3)), min(3, int(pressure[busiest] // 3)),
              min(3, int(oldest[longest] // 15)), min(3, int(age // 12)))
-    if oldest[longest] >= STARVATION_LIMIT:
+    if oldest[longest] >= policy["starvation_limit"]:
         return state, {2: longest}
     choices = {1: busiest, 2: longest}
-    if age < MAX_GREEN_WITH_DEMAND:
+    if age < policy["max_green"]:
         choices[0] = active
     if busiest == longest:
         choices.pop(2)
@@ -61,6 +78,7 @@ def episode(sumo, settings, q, seed, rng, epsilon, trace=False):
     pedestrian_links = set(settings.get("pedestrian_links", []))
     crossings = set(settings.get("crossing_edges", []))
     pedestrian_crosswalks = settings.get("pedestrian_crosswalks", [])
+    policy = settings["policy"]
     last_depart = settings.get("last_depart", demand[-1][0])
     commands = iter(settings["commands"] if trace else [])
     command = next(commands, None)
@@ -74,7 +92,7 @@ def episode(sumo, settings, q, seed, rng, epsilon, trace=False):
     try:
         signals, decisions = [], []
         peak_stops = {}
-        long_wait_weight = LONG_WAIT_WEIGHT if settings["penalize_long_wait"] else 0
+        long_wait_weight = policy["long_wait_weight"] if settings["penalize_long_wait"] else 0
 
         def signal(now, state):
             sumo.trafficlight.setRedYellowGreenState("center", state)
@@ -102,7 +120,7 @@ def episode(sumo, settings, q, seed, rng, epsilon, trace=False):
                         wait = sumo.person.getWaitingTime(person)
                         movement = (-1, pedestrian_crosswalks[int(person[1:])])
                         counts[movement] = counts.get(movement, 0) + (
-                            PEDESTRIAN_WEIGHT if wait > 0 else .25)
+                            policy["pedestrian_weight"] if wait > 0 else .25)
                         if wait > 0:
                             pedestrian_waits.append(wait)
                             waiting[movement] = max(waiting.get(movement, 0), wait)
@@ -124,7 +142,7 @@ def episode(sumo, settings, q, seed, rng, epsilon, trace=False):
                 command = next(commands, None)
                 due = now
             elif transition is None and now >= due:
-                state, choices = phase_choices(phases, active, now - green_at, counts, waiting)
+                state, choices = phase_choices(phases, active, now - green_at, counts, waiting, policy)
                 values = {action: q.get((state, action), 0.0) for action in choices}
                 learn(max(values.values()))
                 if rng.random() < epsilon:
@@ -144,8 +162,8 @@ def episode(sumo, settings, q, seed, rng, epsilon, trace=False):
                                         for i, color in enumerate(colors[active])))
                     transition, due = "yellow", now + YELLOW
                     reward -= .2
-            excess = sum(max(0, wait - LONG_WAIT_START) for wait in stops.values())
-            reward -= (len(stops) + PEDESTRIAN_WEIGHT * len(pedestrian_waits)
+            excess = sum(max(0, wait - policy["long_wait_start"]) for wait in stops.values())
+            reward -= (len(stops) + policy["pedestrian_weight"] * len(pedestrian_waits)
                        + long_wait_weight * excess / 15) * STEP / 10
             sumo.simulationStep()
             if now >= last_depart and not sumo.simulation.getMinExpectedNumber():
@@ -155,7 +173,7 @@ def episode(sumo, settings, q, seed, rng, epsilon, trace=False):
         learn(0)
         return signals, decisions, {
             "max_stop_s": max(peak_stops.values(), default=0),
-            "over_60_count": sum(wait > STARVATION_LIMIT for wait in peak_stops.values()),
+            "over_60_count": sum(wait > LONG_WAIT_REPORT_S for wait in peak_stops.values()),
         }
     finally:
         sumo.close()
@@ -171,7 +189,7 @@ def main():
         rng = Random(731)
         for i in range(TRAINING_EPISODES):
             episode(sumo, settings, q, 1200 + i, rng, .35 - .025 * i)
-    signals, decisions, waiting = episode(sumo, settings, q, 981, Random(981), 0, trace=True)
+    signals, decisions, waiting = episode(sumo, settings, q, settings["seed"], Random(SEED), 0, trace=True)
     Path("adaptive-output.json").write_text(json.dumps({
         "signals": signals, "decisions": decisions, "waiting": waiting,
         "weights": [[state, action, value] for (state, action), value in q.items()],

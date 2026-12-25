@@ -210,6 +210,139 @@ async function reviewResults(text, model) {
   }
 }
 
+async function openStadium() {
+  const scene = await junction({action:"stadium"});
+  await videoScene.open(scene.scene_id, "棒球場散場", "棒球場 JSON 模擬情境");
+}
+
+const agentPanel = document.getElementById("agent-run");
+const agentStatus = document.getElementById("agent-status");
+const agentSteps = document.getElementById("agent-steps");
+const agentStop = document.getElementById("agent-stop");
+const policyNames = {
+  max_green: ["最長綠燈", " 秒"], starvation_limit: ["強制放行門檻", " 秒"], long_wait_start: ["久候起算", " 秒"],
+  long_wait_weight: ["久候權重", ""], pedestrian_weight: ["行人權重", ""],
+};
+
+function element(tag, text, className = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+}
+
+function describePolicy(step) {
+  const line = element("div", "", "agent-chips");
+  for (const [name, [label, unit]] of Object.entries(policyNames)) {
+    const value = step.policy[name], before = step.base?.[name];
+    const changed = before != null && before !== value;
+    line.append(element("span", label + " " + (changed ? before + " → " : "") + value + unit, changed ? "changed" : ""));
+  }
+  return line;
+}
+
+function describeMetrics(step, names) {
+  const table = element("div", "", "agent-metrics");
+  for (const [name, label] of Object.entries(names)) {
+    const value = step.metrics[name], before = step.reference?.[name];
+    if (value == null) continue;
+    const cell = element("div", "");
+    cell.append(element("small", label), element("strong", String(value)));
+    if (before != null) {
+      const difference = Number((value - before).toFixed(2));
+      cell.append(element("span", difference === 0 ? "與原始相同" : (difference < 0 ? "▼ " : "▲ ") + Math.abs(difference),
+        difference < 0 ? "better" : difference > 0 ? "worse" : ""));
+    } else if (step.fixed?.[name] != null) {
+      cell.append(element("span", "固定時制 " + step.fixed[name]));
+    }
+    table.append(cell);
+  }
+  return table;
+}
+
+function renderStep(step, names) {
+  const item = element("li", "", "agent-step " + step.kind);
+  const heading = element("h3", step.title);
+  if (step.kind === "trial") {
+    heading.append(element("span", step.improved ? "目前最佳" : "沒有更好", "tag " + (step.improved ? "good" : "")));
+    if (step.meets_limits != null) heading.append(element("span", step.meets_limits ? "符合上限" : "超過上限",
+      "tag " + (step.meets_limits ? "good" : "bad")));
+    if (step.clears_enough === false) heading.append(element("span", "未完成通行過多，不能入選", "tag bad"));
+  }
+  item.append(heading);
+  if (step.observation) item.append(element("p", "觀察｜" + step.observation));
+  if (step.reason) item.append(element("p", "判斷｜" + step.reason));
+  if (step.verdict) item.append(element("p", step.verdict, "agent-verdict"));
+  if (step.text) item.append(element("p", step.text));
+  if (step.tradeoff) item.append(element("p", "代價｜變差的指標：" + step.tradeoff));
+  if (step.weights) {
+    const line = element("div", "", "agent-chips");
+    for (const [name, weight] of Object.entries(step.weights)) {
+      if (weight) line.append(element("span", names[name] + " 重要度 " + weight));
+    }
+    for (const limit of step.limits) line.append(element("span", names[limit.metric] + " 上限 " + limit.maximum, "changed"));
+    item.append(line);
+  }
+  if (step.policy) item.append(describePolicy(step));
+  if (step.metrics) item.append(describeMetrics(step, names));
+  return item;
+}
+
+function renderAgent(run) {
+  agentPanel.hidden = false;
+  document.getElementById("agent-goal").textContent = "目標：" + run.goal + "｜模型 " + run.model;
+  const running = run.status === "running";
+  agentStop.hidden = !running;
+  agentStatus.className = run.status;
+  agentStatus.textContent = running ? run.activity + "…"
+    : {done: "調整完成", stopped: "已停止", error: "Agent 中止：" + run.error}[run.status];
+  for (const step of run.steps.slice(agentSteps.children.length)) agentSteps.append(renderStep(step, run.metrics));
+}
+
+async function agentState() {
+  const response = await fetch("/api/agent");
+  const run = await response.json();
+  if (!response.ok) throw Error(run.error || "無法取得 Agent 進度。");
+  return run;
+}
+
+async function followAgent(run) {
+  agentSteps.replaceChildren();
+  agentStop.disabled = false;
+  renderAgent(run);
+  while (run.status === "running") {
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    run = await agentState();
+    renderAgent(run);
+  }
+  return run;
+}
+
+async function runAgent(goal) {
+  videoScene.pause();
+  const run = await followAgent(await junction({goal, ...videoScene.request()}, "/api/agent"));
+  if (!run.best) throw Error(run.error || "Agent 已停止，尚無可採用的方案。");
+  if (!run.best.number) return "Agent 試過的方案都沒有比較好，保留原始策略。";
+  await videoScene.applyPolicy(run.best.policy);
+  return "已套用第 " + run.best.number + " 次調整的策略，可在下方播放並查看通行比較。" +
+    (run.status === "error" ? "（後續步驟中止：" + run.error + "）" : "");
+}
+
+agentStop.onclick = async () => {
+  agentStop.disabled = true;
+  agentStatus.textContent = "完成手上這一步後停止…";
+  try {
+    await junction({}, "/api/agent/stop");
+  } catch (error) {
+    agentStatus.textContent = error.message;
+  }
+};
+
+// Reattach to a run that is still working after the page reloads.
+agentState().then(run => {
+  if (run.status === "running") return runLookup(() => followAgent(run));
+}).catch(() => {});
+
 async function ask(text) {
   if (!text || importing) return;
   say(text, "request");
@@ -232,15 +365,24 @@ async function ask(text) {
         if (progress.textContent !== "分析完成") progress.textContent = message.textContent;
         return;
       }
+      if (plan.tool === "optimize") {
+        if (!videoScene.request() && /球場|散場/.test(text)) {
+          progress.textContent = "先載入棒球場散場情境…";
+          await openStadium();
+        }
+        if (!videoScene.request()) throw Error("請先搜尋路口或按「模擬棒球場散場」，再交給 Agent 調整。");
+        progress.textContent = "Agent 正在自動調整，判斷過程顯示在下方。";
+        progress.textContent = await runAgent(text);
+        return;
+      }
       if (plan.tool === "clarify") {
-        progress.textContent = "請指定一個路口、棒球場範例、車流增減百分比，或詢問本輪結果。";
+        progress.textContent = "請指定一個路口、棒球場範例、車流增減百分比、想達成的目標，或詢問本輪結果。";
         return;
       }
       if (plan.tool === "stadium") {
         progress.textContent = "正在模擬棒球場散場車流與行人…";
         message.textContent = "";
-        const scene = await junction({action:"stadium"});
-        await videoScene.open(scene.scene_id, "棒球場散場", "棒球場 JSON 模擬情境");
+        await openStadium();
       } else if (plan.tool === "scale") {
         progress.textContent = "正在以原始車流的 " + plan.percent + "% 重跑兩組方案…";
         message.textContent = "";

@@ -11,7 +11,7 @@ from statistics import median
 from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 
-from adaptive_rl import STEP, TRAINING_EPISODES
+from adaptive_rl import DEFAULT_POLICY, SEED, STEP, TRAINING_EPISODES, check_policy
 from signal_planning import (ALL_RED, MIN_GREEN, YELLOW, compatible_phases,
                              install_program, video_schedule)
 
@@ -366,13 +366,15 @@ def scale_demand(demand, percent):
     return [demand[int((i + .5) * len(demand) / size)] for i in range(size)]
 
 
-def simulate_scene(scene, config):
+def simulate_scene(scene, config, seed=SEED):
+    """Train and trace a policy. Another seed replays the trained policy on unseen driver behavior."""
     percent = config.get("percent", 100)
     if type(percent) is not int or not 50 <= percent <= 200:
         raise ValueError("車流比例須為 50 至 200 的整數。")
     commands = config.get("commands", [])
     if not isinstance(commands, list) or len(commands) > 256:
         raise ValueError("本輪最多可調整 256 次時相。")
+    policy = check_policy(config.get("policy") or {})
     layout = scene.get("json_layout")
     people = layout["pedestrians"] if layout else []
     if layout:
@@ -502,9 +504,9 @@ def simulate_scene(scene, config):
         stop = round(last_depart + CLEARANCE_WINDOW_S) if demand else 75
         original = directory / "generated.net.xml"
 
-        def trial(net, trace=False):
+        def trial(net, trace=False, seed=SEED):
             args = [executable("sumo"), "-n", str(net), "-r", "routes.xml",
-                    "--end", str(stop), "--seed", "981", "--step-length", str(STEP),
+                    "--end", str(stop), "--seed", str(seed), "--step-length", str(STEP),
                     "--no-step-log", "true", "--time-to-teleport", "-1",
                     "--tripinfo-output", "trips.xml", "--fcd-output", "positions.xml",
                     "--fcd-output.attributes", "id,x,y,angle,speed,lane"]
@@ -528,20 +530,23 @@ def simulate_scene(scene, config):
                 metrics["vehicle_total_wait_s"] = total_wait
             return metrics
 
-        baseline = baseline_type = agent_result = prior_reward = None
+        baseline = baseline_type = agent_result = prior_reward = other_baseline = None
         decisions = []
         plan_signals = []
         recommended = False
         if signalized and demand and phases:
-            cache_key = (percent, tuple(arms), tuple(map(tuple, lane_counts)), cx, cy, radius)
+            scenario = (percent, tuple(arms), tuple(map(tuple, lane_counts)), cx, cy, radius)
+            cache_key = (scenario, tuple(policy.values()))
             cache = scene.setdefault("adaptive_rl", {})
             saved = cache.get(cache_key)
+            known = next((entry for (other, _), entry in cache.items() if other == scenario), None)
             settings = {
                 "sumo": executable("sumo"), "stop": stop, "demand": demand,
                 "ingresses": [f"in{i}" for i in range(len(arms))],
                 "phases": [],
                 "weights": saved["weights"] if saved else None, "commands": [],
                 "penalize_long_wait": True, "last_depart": last_depart,
+                "policy": policy, "seed": SEED,
                 "pedestrian_links": pedestrian_links if people else [],
                 "crossing_edges": sorted(crossing_edges) if people else [],
                 "pedestrian_crosswalks": [(origin + 1) % len(arms) for _, origin, _ in people],
@@ -553,20 +558,26 @@ def simulate_scene(scene, config):
                 run_sumo_command([sys.executable, str(script)], directory)
                 return json.loads((directory / "adaptive-output.json").read_text(encoding="utf-8"))
 
+            def run_baseline(seed=SEED):
+                program = None if scene.get("synthetic") else video_schedule(phases, demand, scene.get("duration", demand[-1][0]), stop)
+                if not program:
+                    return trial(original, seed=seed), "fixed"
+                baseline_net = directory / "video-replay.net.xml"
+                install_program(original, baseline_net, program)
+                return trial(baseline_net, seed=seed), "observed"
+
+            if seed != SEED and policy == DEFAULT_POLICY:
+                other_baseline = run_baseline(seed)[0]
             if saved is None:
-                baseline_program = None if scene.get("synthetic") else video_schedule(phases, demand, scene.get("duration", demand[-1][0]), stop)
-                if baseline_program:
-                    baseline_net = directory / "video-replay.net.xml"
-                    install_program(original, baseline_net, baseline_program)
-                    baseline = trial(baseline_net)
-                    baseline_type = "observed"
+                if known:
+                    baseline, baseline_type = known["baseline"], known["basis"]
+                    prior_reward = known["previous_reward"]
                 else:
-                    baseline = trial(original)
-                    baseline_type = "fixed"
+                    baseline, baseline_type = run_baseline()
                 candidates = []
                 for variant in phase_options:
                     settings.update(phases=[(sorted(moves), state) for moves, state in variant], weights=None)
-                    if not people:
+                    if not people and policy == DEFAULT_POLICY:
                         settings["penalize_long_wait"] = False
                         adaptive_run()
                         prior_reward = read_metrics()
@@ -579,10 +590,10 @@ def simulate_scene(scene, config):
                 saved = {"baseline": baseline, "basis": baseline_type, "agent": agent_result,
                          "previous_reward": prior_reward, "phases": phases,
                          "weights": evaluation["weights"], "signals": evaluation["signals"]}
-                if len(cache) >= 4:
+                if len(cache) >= 12:
                     cache.pop(next(iter(cache)))
                 cache[cache_key] = saved
-                replay = bool(commands) or best != len(candidates) - 1
+                replay = bool(commands) or best != len(candidates) - 1 or seed != SEED
             else:
                 replay = True
 
@@ -593,7 +604,7 @@ def simulate_scene(scene, config):
             plan_signals = saved["signals"]
             if replay:
                 settings.update(phases=[(sorted(moves), state) for moves, state in phases],
-                                weights=saved["weights"], commands=commands)
+                                weights=saved["weights"], commands=commands, seed=seed)
                 evaluation = adaptive_run()
             run = read_metrics() if replay else agent_result
             signals, decisions = evaluation["signals"], evaluation["decisions"]
@@ -651,6 +662,7 @@ def simulate_scene(scene, config):
             "pedestrians_arrived": run["pedestrians_arrived"],
             "decisions": [item for item in decisions if item[0] <= duration],
             "comparison": {"agent": agent_result, "baseline": baseline, "previous_reward": prior_reward,
-                           "recommended": recommended,
+                           "recommended": recommended, "policy": policy,
+                           "other_seed": {"agent": run, "baseline": other_baseline} if seed != SEED else None,
                            "controlled": run if commands else None, "baseline_type": baseline_type,
                            "training_episodes": TRAINING_EPISODES if agent_result is not None else 0, "signalized": signalized}}

@@ -35,7 +35,16 @@
     <div id="examples">
       <button>搜尋附近路口</button><button>模擬棒球場散場</button>
       <button>車流增加 30%</button><button>比較目前停等結果</button>
+      <button>自動調整：縮短等待，不要讓任何車等超過 60 秒</button>
     </div>
+  </section>
+  <section class="panel junction" id="agent-run" hidden>
+    <div class="agent-head">
+      <div><h2>LLM Agent 自動調整</h2><p id="agent-goal"></p></div>
+      <button id="agent-stop" type="button">停止並採用目前最佳</button>
+    </div>
+    <p id="agent-status" role="status"></p>
+    <ol id="agent-steps"></ol>
   </section>
   <section id="live-view">
     <section class="panel junction">

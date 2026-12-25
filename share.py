@@ -10,6 +10,7 @@ from pathlib import Path
 import secrets
 import junction_search
 import assistant_api
+from llm_agent import AgentRun
 from time import monotonic
 
 import uvicorn
@@ -37,6 +38,7 @@ class Workspace:
     busy: bool = False
     job: str = ""
     result: Response | None = None
+    agent: AgentRun | None = None
 
 
 def error(message, status=400):
@@ -63,6 +65,9 @@ async def lifespan(app):
         cleanup.cancel()
         with suppress(asyncio.CancelledError):
             await cleanup
+        for state in app.state.sessions.values():
+            if state.agent:
+                state.agent.stop()
         await asyncio.gather(*app.state.tasks)
 
 
@@ -111,6 +116,11 @@ def simulate(scene, config):
         return error("模擬失敗，請確認路口設定後重試。", 500)
 
 
+def tune(run):
+    run.run()
+    return JSONResponse({"status": "finished"})
+
+
 async def run_job(app, state, work, *args):
     try:
         async with app.state.workers:
@@ -138,6 +148,8 @@ async def api(request):
     if request.method == "GET":
         if path == "/api/video":
             return JSONResponse(state.video.snapshot())
+        if path == "/api/agent":
+            return JSONResponse(state.agent.snapshot() if state.agent else {"status": "idle"})
         if state.job and path == "/api/jobs/" + state.job:
             return state.result or JSONResponse({"status": "running"}, status_code=202)
         match = state.video.scene_result(request.path_params.get("key"))
@@ -156,6 +168,10 @@ async def api(request):
         return JSONResponse({"aspect": scene["aspect"], "has_background": background is not None,
                              "arms": arms, "lane_counts": lanes, "source": "json" if layout else None})
 
+    if path == "/api/agent/stop":
+        if state.agent:
+            state.agent.stop()
+        return JSONResponse(state.agent.snapshot() if state.agent else {"status": "idle"})
     if state.busy:
         return error("本瀏覽器的上一個工作仍在處理，請稍後再試。", 409)
     length = request.headers.get("content-length", "")
@@ -181,6 +197,14 @@ async def api(request):
                 return error("路網設定格式錯誤。")
             submit(request.app, state, simulate, match[0], config)
             return JSONResponse({"job": state.job}, status_code=202)
+        if path == "/api/agent":
+            payload = json.loads(body)
+            match = state.video.scene_result(payload.get("scene_id")) if isinstance(payload, dict) else None
+            if not match:
+                return error("請先搜尋路口或載入棒球場。", 404)
+            state.agent = AgentRun(match[0], payload.get("config"), payload.get("goal"), payload["scene_id"])
+            submit(request.app, state, tune, state.agent)
+            return JSONResponse(state.agent.snapshot(), status_code=202)
         if path == "/api/traffic-json":
             scene = {"aspect": 1, "arms": CSV_ARMS, "json_layout": read_scene_json(body)}
         else:
@@ -202,6 +226,8 @@ def create_app(password):
         Route("/", homepage), Route("/{name}", asset),
         Route("/api/assistant", api, methods=["POST"]),
         Route("/api/junction", api, methods=["POST"]),
+        Route("/api/agent", api, methods=["GET", "POST"]),
+        Route("/api/agent/stop", api, methods=["POST"]),
         Route("/api/traffic-json", api, methods=["POST"]),
         Route("/api/traffic-csv", api, methods=["POST"]),
         Route("/api/video/scene/{key}", api),
