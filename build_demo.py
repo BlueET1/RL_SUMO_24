@@ -102,6 +102,7 @@ def page():
          '  <script src="recording/session.js" defer></script>\n  <script src="scene.js" defer></script>'),
         ('src="/ui.js"', 'src="ui.js"'),
         ("<title>路口交管 Agent</title>", "<title>路口交管 Agent（錄製展示版）</title>"),
+        ('<body>', '<body data-demo="true">'),
         ('<main>\n', '<main>\n  ' + notice),
         ("選擇路口，讓 Agent 建立 SUMO 路網並比較平均停等時間。", "棒球場散場情境：比較固定時制、Q-learning 與 LLM Agent 調整後的結果。"),
         ('<small id="model-name">本機模式</small>', '<small id="model-name">錄製內容</small>'),

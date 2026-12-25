@@ -222,3 +222,5 @@ html{scrollbar-gutter:stable}
 .agent-metrics span {font-size:12px;color:#8fa5bb}
 .agent-metrics .better {color:#6fe6bd}
 .agent-metrics .worse {color:#ffb27a}
+#scene-comparison-summary {white-space:pre-line}
+#scene-agent-note {color:#7adcc4;font-weight:600}

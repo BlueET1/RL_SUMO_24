@@ -238,7 +238,30 @@ const videoScene = (() => {
     setMode("signal");
   }
 
-  let original = null, percent = 100, policy = null;
+  let original = null, percent = 100, policy = null, decided = false;
+  function strategyName() {
+    if (policy) return "LLM Agent 調整後的 Q-learning";
+    return decided ? "LLM Agent 決定維持的 Q-learning" : "Q-learning（加久候懲罰）";
+  }
+
+  // One line per metric, so the table's differences are readable without mental arithmetic.
+  function versusBaseline() {
+    const {agent, baseline, baseline_type: basis} = simulation.comparison;
+    const baselineName = basis === "fixed" ? "SUMO 預設固定時制" : "推估時序";
+    const compare = (label, a, b, unit, digits) => {
+      if (a == null || b == null) return null;
+      const difference = Number((a - b).toFixed(digits));
+      return label + (difference ? `${difference < 0 ? "少" : "多"} ${Math.abs(difference).toFixed(digits)} ${unit}` : "相同");
+    };
+    return `${strategyName()} 與 ${baselineName}相比：` + [
+      compare("平均停等", agent.mean_wait_s, baseline.mean_wait_s, "秒", 2),
+      compare("最久連續停等", agent.max_stop_s, baseline.max_stop_s, "秒", 1),
+      compare("停等超過 60 秒", agent.over_60_count, baseline.over_60_count, "輛", 0),
+      compare("完成通行", agent.arrived, baseline.arrived, "輛", 0),
+      compare("行人平均停等", agent.pedestrian_mean_wait_s, baseline.pedestrian_mean_wait_s, "秒", 2),
+    ].filter(Boolean).join("，") + "。";
+  }
+
   function sceneConfig() {
     return {...(policy && {policy}), percent, center, arms: arms.slice(), lane_counts: laneCounts.map(pair => pair.slice()), ring_radius: layout.value === "roundabout" ? Number(radius.value) / 100 : 0};
   }
@@ -717,7 +740,7 @@ const videoScene = (() => {
     rows.replaceChildren();
     const replayName = basis === "fixed" ? "SUMO 預設固定時制"
       : hasBackground ? "影片推估時序的 SUMO 重播" : "CSV 過線時序的 SUMO 重播";
-    const rlName = policy ? "LLM Agent 調整後的 Q-learning" : "Q-learning（加久候懲罰）";
+    const rlName = strategyName();
     const series = [[rlName, agent], [replayName, baseline]];
     if (controlled) series.push(["操作後模擬", controlled]);
     $("pedestrians-arrived-header").hidden = $("pedestrian-wait-header").hidden = !showPedestrians;
@@ -757,13 +780,14 @@ const videoScene = (() => {
           return `${name}剩 ${counts.join("及")}未完成通行${trace}`;
         });
         summary = `最後一筆預定到達後再模擬約 ${data.clearance_window_s} 秒。${details.join("，")}。`;
-      } else if (!showPedestrians && agent && baseline) {
+      } else if (!showPedestrians && agent && baseline && !policy && !decided) {
         const difference = baseline.mean_wait_s - agent.mean_wait_s;
         const reference = basis === "observed" ? "影片推估時序" : "SUMO 固定時制";
         summary = Math.abs(difference) < .005 ? "兩組平均停等相同。"
-          : `${policy ? "調整後的 Q-learning" : "Q-learning"} 比${reference}平均每輛車${difference > 0 ? "少" : "多"}停等 ${Math.abs(difference).toFixed(2)} 秒。`;
+          : `Q-learning 比 ${reference}平均每輛車${difference > 0 ? "少" : "多"}停等 ${Math.abs(difference).toFixed(2)} 秒。`;
       }
     }
+    if ((policy || decided) && agent && baseline) summary = versusBaseline() + (summary && "\n" + summary);
     $("scene-comparison-summary").textContent = summary;
     $("scene-comparison-note").textContent = episodes
       ? "車輛平均停等統計已完成通行的車輛。最久連續停等和超過 60 秒比例以兩組每 0.5 秒的入口車道紀錄計算，涵蓋未抵達出口的車輛。"
@@ -917,6 +941,7 @@ const videoScene = (() => {
     original = {id, filename, note};
     percent = scale;
     policy = null;
+    decided = false;
     if (scale !== 100) {
       filename += " × " + scale + "%";
       note += " 本輪車流為原始需求的 " + scale + "%，行人需求維持原設定。";
@@ -995,7 +1020,20 @@ const videoScene = (() => {
       policy = previous;
       throw Error(status.textContent);
     }
+    decided = true;
   }
 
-  return {open, pause, metrics, rescale, request, applyPolicy};
+  // The agent tried other settings and found none better.
+  function keepPolicy() {
+    policy = null;
+    decided = true;
+    renderComparison(simulation);
+  }
+
+  // Roundabouts and empty demand have no signal strategy to tune.
+  function tunable() {
+    return Boolean(simulation?.vehicles && simulation.comparison.agent && simulation.comparison.baseline);
+  }
+
+  return {open, pause, metrics, rescale, request, applyPolicy, keepPolicy, tunable, strategyName, versusBaseline};
 })();

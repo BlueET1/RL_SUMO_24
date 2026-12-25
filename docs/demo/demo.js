@@ -59,7 +59,7 @@ const demoRecording = {};
     if (path === "/api/assistant") {
       if (!body.metrics) return plans[body.text];
       const tuned = demoRecording.tuned?.comparison.agent.mean_wait_s === body.metrics.agent.mean_wait_s;
-      return tuned ? comments.tuned : comments[body.text];
+      return tuned ? comments.tuned : comments[body.text] ?? {comment: ""};
     }
     if (path === "/api/video/scene/" + scene_id) return scene;
     if (path === `/api/video/scene/${scene_id}/simulate` && body.percent === 100 && !body.commands?.length) {

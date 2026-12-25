@@ -76,6 +76,7 @@ importButton.addEventListener("click", async () => {
     message.textContent = "";
     matches.replaceChildren();
     await videoScene.open(report.scene_id, file.name);
+    await tuneLoaded();
   } catch (error) {
     importProgress.hidden = true;
     importStatus.textContent = error.message;
@@ -138,7 +139,7 @@ async function runLookup(task) {
 
 document.getElementById("lookup").addEventListener("submit", event => {
   event.preventDefault();
-  runLookup(() => searchRoads(document.getElementById("roads").value.trim()));
+  runLookup(() => searchRoads(document.getElementById("roads").value.trim(), tuneLoaded));
 });
 
 async function searchRoads(query, after = null) {
@@ -188,17 +189,19 @@ async function reviewResults(text, model) {
     return;
   }
   const label = metrics.baseline_type === "fixed" ? "固定時制" : "推估時序";
+  const name = videoScene.strategyName().replace(/（.*）/, "");
   const difference = Number((agent.mean_wait_s - baseline.mean_wait_s).toFixed(2));
   const trend = difference === 0 ? "兩者相同" :
     "每輛" + (difference < 0 ? "少等 " : "多等 ") + Math.abs(difference).toFixed(2) + " 秒";
   const lines = [
     "原始車流的 " + percent + "%，共 " + vehicles + " 輛。",
-    "平均停等｜Q-learning " + agent.mean_wait_s.toFixed(2) + " 秒，" +
+    "平均停等｜" + name + " " + agent.mean_wait_s.toFixed(2) + " 秒，" +
       label + " " + baseline.mean_wait_s.toFixed(2) + " 秒，" + trend + "。",
-    "完成通行｜Q-learning " + agent.arrived + " 輛，" + label + " " + baseline.arrived + " 輛。"
+    "完成通行｜" + name + " " + agent.arrived + " 輛，" + label + " " + baseline.arrived + " 輛。"
   ];
   if (manual?.mean_wait_s != null) lines.push("手動操作後平均停等 " + manual.mean_wait_s.toFixed(2) + " 秒。");
-  if (agent.over_60_count != null) lines.push("Q-learning 連續停等超過 60 秒的車輛有 " + agent.over_60_count + " 輛。");
+  if (agent.over_60_count != null) lines.push("停等超過 60 秒｜" + name + " " + agent.over_60_count + " 輛" +
+    (baseline.over_60_count == null ? "" : "，" + label + " " + baseline.over_60_count + " 輛") + "。");
   if (agent.arrived < vehicles || baseline.arrived < vehicles) lines.push("有車輛尚未完成，平均值只含已通行車輛。");
   else if (difference > 0) lines.push("這次固定或推估時序較快。建議降低車流再測試，檢查結果是否隨負載改變。");
   else if (agent.over_60_count > baseline.over_60_count && baseline.over_60_count != null)
@@ -219,6 +222,8 @@ const agentPanel = document.getElementById("agent-run");
 const agentStatus = document.getElementById("agent-status");
 const agentSteps = document.getElementById("agent-steps");
 const agentStop = document.getElementById("agent-stop");
+const comparisonNote = document.getElementById("scene-agent-note");
+const AUTO_GOAL = "自動調整：縮短等待，不要讓任何車等超過 60 秒";
 const policyNames = {
   max_green: ["最長綠燈", " 秒"], starvation_limit: ["強制放行門檻", " 秒"], long_wait_start: ["久候起算", " 秒"],
   long_wait_weight: ["久候權重", ""], pedestrian_weight: ["行人權重", ""],
@@ -293,6 +298,8 @@ function renderAgent(run) {
   document.getElementById("agent-goal").textContent = "目標：" + run.goal + "｜模型 " + run.model;
   const running = run.status === "running";
   agentStop.hidden = !running;
+  comparisonNote.hidden = !running;
+  comparisonNote.textContent = "LLM Agent 調整中：" + run.activity + "…完成後這裡會換成它決策後的結果，並與固定時制比較。";
   agentStatus.className = run.status;
   agentStatus.textContent = running ? run.activity + "…"
     : {done: "調整完成", stopped: "已停止", error: "Agent 中止：" + run.error}[run.status];
@@ -310,9 +317,23 @@ async function followAgent(run) {
   agentSteps.replaceChildren();
   agentStop.disabled = false;
   renderAgent(run);
+  // Bring the panel into view, unless the reader has already scrolled past it.
+  if (!document.body.dataset.demo && agentPanel.getBoundingClientRect().top > innerHeight / 2)
+    agentPanel.scrollIntoView();
+  let failures = 0;
   while (run.status === "running") {
     await new Promise(resolve => setTimeout(resolve, 1000));
-    run = await agentState();
+    try {
+      run = await agentState();
+      failures = 0;
+    } catch (error) {
+      // Phones drop requests when the screen locks or the network changes. The run itself continues.
+      if (++failures > 20) {
+        comparisonNote.hidden = true;
+        throw error;
+      }
+      continue;
+    }
     renderAgent(run);
   }
   return run;
@@ -322,10 +343,27 @@ async function runAgent(goal) {
   videoScene.pause();
   const run = await followAgent(await junction({goal, ...videoScene.request()}, "/api/agent"));
   if (!run.best) throw Error(run.error || "Agent 已停止，尚無可採用的方案。");
-  if (!run.best.number) return "Agent 試過的方案都沒有比較好，保留原始策略。";
+  if (!run.best.number) {
+    videoScene.keepPolicy();
+    return "Agent 試過的方案都沒有比較好，決定維持原本的參數。與固定時制的比較在下方。";
+  }
   await videoScene.applyPolicy(run.best.policy);
-  return "已套用第 " + run.best.number + " 次調整的策略，可在下方播放並查看通行比較。" +
+  return "已套用第 " + run.best.number + " 次調整的策略，可在下方播放並查看與固定時制的比較。" +
     (run.status === "error" ? "（後續步驟中止：" + run.error + "）" : "");
+}
+
+// Every loaded junction goes to the agent, so the comparison ends with the strategy the LLM chose.
+async function tuneLoaded(goal = AUTO_GOAL) {
+  if (!videoScene.tunable()) return;
+  const progress = say("LLM Agent 正在自動調整，判斷過程顯示在下方。");
+  try {
+    progress.textContent = await runAgent(goal);
+  } catch (error) {
+    progress.textContent = "LLM Agent 沒有完成：" + error.message + " 下方保留 Q-learning 與固定時制的比較。";
+    return;
+  }
+  // Small models misjudge which number is larger, so they get the computed differences.
+  await reviewResults("請依程式算好的差異說明優點與代價，「多」的停等時間代表變差。" + videoScene.versusBaseline(), true);
 }
 
 agentStop.onclick = async () => {
@@ -356,6 +394,7 @@ async function ask(text) {
         progress.textContent = "正在解讀模擬結果…";
         await reviewResults(text, plan.model);
         progress.textContent = "分析完成";
+        if (plan.tool !== "review") await tuneLoaded();
       };
       matches.replaceChildren();
       if (plan.tool === "search") {
@@ -371,8 +410,8 @@ async function ask(text) {
           await openStadium();
         }
         if (!videoScene.request()) throw Error("請先搜尋路口或按「模擬棒球場散場」，再交給 Agent 調整。");
-        progress.textContent = "Agent 正在自動調整，判斷過程顯示在下方。";
-        progress.textContent = await runAgent(text);
+        progress.textContent = "已把目標交給 LLM Agent。";
+        await tuneLoaded(text);
         return;
       }
       if (plan.tool === "clarify") {

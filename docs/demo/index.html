@@ -13,7 +13,7 @@
   <script src="scene.js" defer></script>
   <script src="ui.js" defer></script>
 </head>
-<body>
+<body data-demo="true">
 <header class="top">
   <div class="identity"><span class="brand" aria-hidden="true"><i></i><i></i><i></i></span>
     <div><strong>路口交管 Agent</strong><span>SUMO TRAFFIC CONTROL LAB</span></div>
@@ -197,6 +197,7 @@
           <thead><tr><th>操作方式</th><th>抵達模擬出口</th><th>平均停等／輛</th><th>最久連續停等</th><th>連續停等超過 60 秒</th><th id="pedestrians-arrived-header" hidden>行人完成通行</th><th id="pedestrian-wait-header" hidden>平均停等／行人</th></tr></thead>
           <tbody id="scene-comparison-rows"></tbody>
         </table></div>
+        <p id="scene-agent-note" role="status" hidden></p>
         <p id="scene-comparison-summary" role="status"></p>
         <p id="scene-comparison-note" class="footnote"></p>
       </div>
