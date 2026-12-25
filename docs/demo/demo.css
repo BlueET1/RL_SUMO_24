@@ -1,0 +1,8 @@
+.demo-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid #705531; border-radius: 10px; background: #342a24; color: #ffdcb0; font-size: 13px; }
+.demo-notice strong { margin-right: 6px; color: #ffca8e; }
+#live-link { flex: none; }
+#live-link:not([href]) { opacity: .5; cursor: default; pointer-events: none; }
+.demo-notice p { flex: 1 1 420px; margin: 0; color: inherit; font-size: inherit; }
+/* Manual signal commands need a live SUMO run. */
+#agent-actions, .agent-review > .panel:last-child { display: none !important; }
+.agent-review { grid-template-columns: minmax(0, 1fr); }

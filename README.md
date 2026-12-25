@@ -78,6 +78,15 @@ python app.py --open
 
 無法取得足夠資料時使用合成車流。車流按節點編號固定亂數種子，每入口車道平均每 10 秒一輛，產生 300 秒需求，近直行權重 5、其餘 1。兩組共用車流和路網，以 SUMO 固定時制比較 Q-learning。數字代表假設情境，不含實測流量或行人。可從其他資料來源另行匯入 JSON 或 CSV。
 
+## GitHub Pages 展示版
+
+`docs/demo/` 是不需後端的展示版，播放錄下的棒球場模擬和一次完整的 LLM Agent 調整，頁面上方標示錄製時間。直接用瀏覽器開啟 `docs/demo/index.html` 也能播放。搜尋路口、匯入資料、調整車流和手動指揮需要即時模擬，展示版不提供。
+
+- 修改 `web/` 後執行 `.venv/bin/python build_demo.py`，用現有錄製重新產生頁面。
+- 「開啟即時版」按鈕的網址寫在 `docs/demo/config.js` 的 `LIVE_URL`，留空時顯示「即時版未開放」。執行 `bash start-share.sh` 後把產生的 https 網址填入並推送即可，不需重新產生頁面。臨時網址每次啟動都會改變，密碼另外告知，不要寫進設定檔。
+- 重新錄製：先啟動 `app.py` 和 Ollama，再執行 `.venv/bin/python build_demo.py --record`，需要幾分鐘。
+- 發布：推送後在 GitHub 的 Settings → Pages 選 `main` 分支和 `/docs` 資料夾，網址結尾是 `/demo/`。`docs/` 內的簡報和講稿也會跟著公開。
+
 # 路口交管 Agent 網頁分享版
 
 在 Ubuntu 24.04 x86-64 主機解壓縮，在此資料夾開啟終端機，執行 `bash start-share.sh`。首次執行會建立獨立的 Python 3.12 環境、安裝套件，並在需要時下載及核對 cloudflared。若缺少 venv，先執行 `sudo apt install python3.12-venv`。
