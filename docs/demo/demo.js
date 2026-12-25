@@ -96,7 +96,7 @@ const demoRecording = {};
     if (url) {
       const link = document.getElementById("live-link");
       link.href = url;
-      link.textContent = "開啟即時版 ↗";
+      link.textContent = "開啟即時版：可選路口、使用 Ollama";
       link.title = "可選路口並即時執行 LLM Agent，需要帳號密碼";
     } else if (LIVE_URL.trim()) {
       console.warn("config.js 的 LIVE_URL 無效：須為 https 網址，且不含帳號密碼。");
